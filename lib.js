@@ -27,7 +27,7 @@ let voices=[];function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}
 if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
 function bestVoice(lang){const vs=voices.filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith(lang));if(!vs.length)return null;
   const score=v=>(/google/i.test(v.name)?4:0)+(/bd/i.test(v.lang)&&lang==='bn'?2:0)+(/(in|us|gb)/i.test(v.lang)&&lang==='en'?1:0)+(/natural|neural|online/i.test(v.name)?3:0);return vs.sort((a,b)=>score(b)-score(a))[0]}
-const hasBnVoice=()=>!!bestVoice('bn');
+const hasBnVoice=()=>!!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech)||!!bestVoice('bn');
 const NB='(?<![ঀ-৿])',NA='(?![ঀ-৿])';
 const FIX_BN=[[/[×✕]/g,' গুণ '],[/÷/g,' ভাগ '],[/(\S)\s*[−–]\s*(\S)/g,'$1 বিয়োগ $2'],[/\+/g,' যোগ '],[/=\s*\?/g,' সমান কত'],[/=/g,' সমান '],[/>/g,' বড় '],[/</g,' ছোট '],[/৳\s*/g,''],[/\?/g,'?'],
  [new RegExp(NB+'বর্গ কিমি'+NA,'g'),'বর্গকিলোমিটার'],[new RegExp(NB+'কিমি'+NA,'g'),'কিলোমিটার'],[new RegExp(NB+'সেমি'+NA,'g'),'সেন্টিমিটার'],[new RegExp(NB+'মিমি'+NA,'g'),'মিলিমিটার'],[new RegExp(NB+'মিলি'+NA,'g'),'মিলিলিটার'],[new RegExp(NB+'কেজি'+NA,'g'),'কেজি'],

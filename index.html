@@ -1,0 +1,519 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ff9800">
+<meta name="description" content="Ayatastic! with Baghu - Class 1 learning games in Bangla and English. Works offline. Developed by Istiak Ahmed Bappi.">
+<meta name="author" content="Istiak Ahmed Bappi">
+<title>Ayatastic! with Baghu · আয়াতাস্টিক</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="images/icon-192.png">
+<link rel="apple-touch-icon" href="images/icon-192.png">
+<link rel="stylesheet" href="lib.css">
+</head>
+</head>
+<body>
+
+<!-- HOME -->
+<section id="home" class="screen on">
+  <div class="top">
+    <div class="pill" id="starPill">⭐ 0</div>
+    <button class="pill" id="playerBtn" style="max-width:28vw;flex-shrink:0;padding:8px 10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">👤 <span id="playerName"></span></button>
+    <div class="grow"></div>
+    <button class="ibtn" id="sndBtn" aria-label="sound">🔊</button>
+    <button class="ibtn" id="vocBtn" aria-label="voice">🗣️</button>
+    <div class="lang"><button data-l="bn">বাংলা</button><button data-l="en">EN</button></div>
+  </div>
+  <div class="brand"><img src="images/ayatastic.jpg" alt="Ayatastic! with Baghu"><span data-t="brand"></span><small data-t="brandS"></small></div>
+  <div class="hero">
+    <svg viewBox="0 0 120 120" id="tigerTpl" aria-hidden="true">
+      <circle cx="26" cy="28" r="17" fill="#ef6c00"/><circle cx="94" cy="28" r="17" fill="#ef6c00"/>
+      <circle cx="26" cy="28" r="8" fill="#ffe0b2"/><circle cx="94" cy="28" r="8" fill="#ffe0b2"/>
+      <circle cx="60" cy="64" r="46" fill="#ff9800"/>
+      <path d="M60 18v14M48 20l3 12M72 20l-3 12M16 58h14M16 70h12M104 58H90M104 70H92" stroke="#3e2723" stroke-width="5" stroke-linecap="round"/>
+      <ellipse cx="60" cy="86" rx="27" ry="19" fill="#fff8e1"/>
+      <circle cx="43" cy="58" r="7" fill="#3e2723"/><circle cx="77" cy="58" r="7" fill="#3e2723"/>
+      <circle cx="45" cy="56" r="2.5" fill="#fff"/><circle cx="79" cy="56" r="2.5" fill="#fff"/>
+      <path d="M53 75h14l-7 8z" fill="#3e2723"/>
+      <path d="M60 83c0 6-5 9-10 7M60 83c0 6 5 9 10 7" stroke="#3e2723" stroke-width="3" fill="none" stroke-linecap="round"/>
+      <circle cx="36" cy="76" r="6" fill="#ffab91" opacity=".7"/><circle cx="84" cy="76" r="6" fill="#ffab91" opacity=".7"/>
+    </svg>
+    <div><h1 id="heroT"></h1><p id="heroP"></p></div>
+  </div>
+  <div class="quick">
+    <button id="qRandom"><b>🎲</b><span data-t="random"></span></button>
+    <button id="qStickers"><b>🏅</b><span data-t="stickers"></span></button>
+    <button id="qParents"><b>👨‍👩‍👧</b><span data-t="parents"></span></button>
+    <button id="qAbout"><b>🐯</b><span data-t="about"></span></button>
+  </div>
+  <div id="voiceTip"></div>
+  <h2 class="sec" data-t="secWorld"></h2>
+  <div class="grid">
+    <a class="card" href="world.html" style="--c:#0288d1;text-decoration:none"><span class="ic">🌍</span><span class="nm" data-t="pWorld"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pWorldS"></span></a>
+    <a class="card" href="bangladesh.html" style="--c:#006a4e;text-decoration:none"><span class="ic">🇧🇩</span><span class="nm" data-t="pBd"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pBdS"></span></a>
+    <a class="card" href="world.html#curquiz" style="--c:#2e7d32;text-decoration:none"><span class="ic">💵</span><span class="nm" data-t="pCur"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pCurS"></span></a>
+    <a class="card" href="measure.html" style="--c:#6d4c41;text-decoration:none"><span class="ic">📏</span><span class="nm" data-t="pMe"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pMeS"></span></a>
+  </div>
+  <div id="menu"></div>
+  <p class="center" style="color:var(--muted);font-size:.85rem;margin-top:22px" data-t="offline"></p>
+</section>
+
+<!-- GAME -->
+<section id="game" class="screen">
+  <div class="top">
+    <button class="ibtn" id="backBtn" aria-label="home">🏠</button>
+    <div class="prog" id="prog"></div>
+    <div class="pill" id="gLevel"></div>
+  </div>
+  <div id="stage"></div>
+</section>
+
+<!-- RESULT -->
+<section id="result" class="screen center">
+  <div class="top"><div class="grow"></div></div>
+  <svg viewBox="0 0 120 120" style="width:120px" class="tigerUse"></svg>
+  <h1 id="rTitle"></h1>
+  <div class="bigstars" id="rStars"></div>
+  <p id="rMsg" style="font-size:1.2rem"></p>
+  <div id="rSticker"></div>
+  <div class="btnrow">
+    <button class="bbtn g" id="againBtn"></button>
+    <button class="bbtn" id="homeBtn"></button>
+  </div>
+</section>
+
+<!-- STICKERS -->
+<section id="stickers" class="screen">
+  <div class="top"><button class="ibtn" data-home>🏠</button><div class="grow"><b data-t="stickers"></b></div><div class="pill" id="starPill2"></div></div>
+  <p id="stkHelp"></p>
+  <div class="stk" id="stkGrid"></div>
+</section>
+
+<!-- ABOUT -->
+<section id="about" class="screen">
+  <div class="top"><button class="ibtn" data-home>🏠</button><div class="grow"><b data-t="about"></b></div></div>
+  <div class="about" id="aboutBox"></div>
+</section>
+
+<!-- PARENTS -->
+<section id="parents" class="screen">
+  <div class="top"><button class="ibtn" data-home>🏠</button><div class="grow"><b data-t="parents"></b></div></div>
+  <table class="pt" id="ptable"></table>
+  <div class="tips" id="tips"></div>
+  <div class="btnrow"><button class="smallbtn" id="unlockBtn"></button><button class="smallbtn" id="resetBtn"></button></div>
+</section>
+
+<div class="buddy" id="buddy"><svg viewBox="0 0 120 120" class="tigerUse"></svg><span id="buddyTxt"></span></div>
+
+
+<div class="sheetbg" id="sheet"><div class="sheetbox" id="sheetBox"></div></div>
+
+<script src="lib.js"></script>
+<script>
+"use strict";
+function numOpts(ans,lo,hi,extra){const s=new Set([ans]);(extra||[]).forEach(x=>{if(s.size<4&&x>=lo&&x!==ans)s.add(x)});let k=0;while(s.size<4&&k++<200){const d=ans+rand(-4,4);if(d>=lo&&d<=hi)s.add(d)}let m=hi+1;while(s.size<4)s.add(m++);return shuffle([...s])}
+const tiger=$('#tigerTpl').innerHTML;$$('.tigerUse').forEach(s=>s.innerHTML=tiger);
+
+/* ---------- words ---------- */
+const W={
+ hero:['চলো খেলি, চলো শিখি!','Let\'s play and learn!'],
+ heroP:['আমি বাঘু। খেলো, তারা জেতো, স্টিকার নাও!','I am Baghu the tiger. Win stars and collect stickers!'],
+ brand:['আয়াতাস্টিক! বাঘুর সাথে','Ayatastic! with Baghu'],brandS:['শিখি · হাসি · এগিয়ে যাই!','Learn · Laugh · Level Up!'],about:['আমাদের কথা','About us'],
+ random:['আজকের খেলা','Surprise game'],stickers:['স্টিকার খাতা','Sticker book'],parents:['অভিভাবক কোণ','Parents corner'],
+ offline:['ইন্টারনেট ছাড়াই চলে · Class 1 · বাংলা + English','Works without internet · Class 1 · Bangla + English'],
+ secNum:['🔢 সংখ্যা ও গণিত','🔢 Numbers & Maths'],secLife:['🕐 সময়, টাকা ও চারপাশ','🕐 Time, Money & World'],secLang:['🔤 আকার ও বর্ণ','🔤 Shapes & Letters'],
+ good:['দারুণ!','Great!','সাবাশ!','Well done!','চমৎকার!','Super!','ঠিক হয়েছে!','Correct!'],
+ try:['আবার চেষ্টা করো 🙂','Try again 🙂'],
+ secWorld:['🌍 জ্ঞানের জগৎ','🌍 World of knowledge'],pWorld:['পৃথিবী চিনি','World Explorer'],pWorldS:['মানচিত্র, দেশ, রাজধানী, মুদ্রা','Map, countries, capitals, money'],
+ pBd:['আমার বাংলাদেশ','My Bangladesh'],pBdS:['মুক্তিযুদ্ধ, দিবস, স্থান, ব্যক্তি','War, days, places, people'],pMe:['মাপজোখের ল্যাব','Measuring Lab'],pMeS:['সেমি, মিমি, কেজি, লিটার','cm, mm, kg, litre'],
+ pCur:['টাকা চিনি','Know the money'],pCurS:['বিভিন্ন দেশের টাকা','Money of many countries'],
+ again:['🔁 আবার খেলি','🔁 Play again'],home:['🏠 হোম','🏠 Home'],level:['ধাপ','Level'],
+};
+const w=k=>t(W[k][0],W[k][1]);
+
+/* ---------- common data ---------- */
+const OBJ=[{e:'🥭',bn:'আম',en:'mangoes'},{e:'🐟',bn:'মাছ',en:'fish'},{e:'🌸',bn:'ফুল',en:'flowers'},{e:'⚽',bn:'বল',en:'balls'},{e:'🍌',bn:'কলা',en:'bananas'},{e:'🦋',bn:'প্রজাপতি',en:'butterflies'},{e:'🐥',bn:'মুরগির ছানা',en:'chicks'},{e:'⭐',bn:'তারা',en:'stars'},{e:'🍎',bn:'আপেল',en:'apples'},{e:'🎈',bn:'বেলুন',en:'balloons'},{e:'🐦',bn:'পাখি',en:'birds'},{e:'✏️',bn:'পেন্সিল',en:'pencils'}];
+const KIDS=[['রিনা','Rina'],['রাজু','Raju'],['মীনা','Meena'],['তানিম','Tanim'],['সুমি','Sumi'],['আকাশ','Akash']];
+const DAYS=[['রবিবার','Sunday'],['সোমবার','Monday'],['মঙ্গলবার','Tuesday'],['বুধবার','Wednesday'],['বৃহস্পতিবার','Thursday'],['শুক্রবার','Friday'],['শনিবার','Saturday']];
+const MONTHS=[['জানুয়ারি','January'],['ফেব্রুয়ারি','February'],['মার্চ','March'],['এপ্রিল','April'],['মে','May'],['জুন','June'],['জুলাই','July'],['আগস্ট','August'],['সেপ্টেম্বর','September'],['অক্টোবর','October'],['নভেম্বর','November'],['ডিসেম্বর','December']];
+const BMONTHS=[['বৈশাখ','Boishakh'],['জ্যৈষ্ঠ','Joishtho'],['আষাঢ়','Asharh'],['শ্রাবণ','Srabon'],['ভাদ্র','Bhadro'],['আশ্বিন','Ashwin'],['কার্তিক','Kartik'],['অগ্রহায়ণ','Ogrohayon'],['পৌষ','Poush'],['মাঘ','Magh'],['ফাল্গুন','Falgun'],['চৈত্র','Choitro']];
+const ORD=[['১ম','1st'],['২য়','2nd'],['৩য়','3rd'],['৪র্থ','4th'],['৫ম','5th'],['৬ষ্ঠ','6th'],['৭ম','7th'],['৮ম','8th'],['৯ম','9th'],['১০ম','10th'],['১১তম','11th'],['১২তম','12th']];
+
+/* ---------- SVG builders ---------- */
+function flowerSVG(c,petals,hi){
+  let s='<svg viewBox="-115 -115 230 230" class="flower">';
+  petals.forEach((p,i)=>{const a=i*36;s+=`<g transform="rotate(${a})"><ellipse cx="0" cy="-70" rx="26" ry="40" fill="${i===hi?'#e53935':'#f48fb1'}" class="${i===hi?'hi':''}"/><ellipse cx="0" cy="-58" rx="17" ry="24" fill="${i===hi?'#ffeb3b':'#fff59d'}"/></g>`});
+  petals.forEach((p,i)=>{const r=(i*36)*Math.PI/180,x=Math.sin(r)*60,y=-Math.cos(r)*60;s+=`<text x="${x.toFixed(1)}" y="${(y+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" fill="${i===hi?'#b71c1c':'#5d4037'}">${n(p)}</text>`});
+  s+=`<circle r="34" fill="#fff" stroke="#ffb300" stroke-width="5"/><text y="-6" text-anchor="middle" font-size="14" fill="#8d6e63">×</text><text y="20" text-anchor="middle" font-size="28" font-weight="800" fill="#e65100">${n(c)}</text></svg>`;
+  return s;
+}
+function clockSVG(h,m){
+  let s='<svg viewBox="-110 -110 220 220" class="clock"><circle r="104" fill="#e53935"/><circle r="92" fill="#fff"/>';
+  for(let i=0;i<60;i++){const a=i*6*Math.PI/180,big=i%5===0,r1=big?80:86;s+=`<line x1="${(Math.sin(a)*r1).toFixed(1)}" y1="${(-Math.cos(a)*r1).toFixed(1)}" x2="${(Math.sin(a)*90).toFixed(1)}" y2="${(-Math.cos(a)*90).toFixed(1)}" stroke="#555" stroke-width="${big?3:1}"/>`}
+  for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;s+=`<text x="${(Math.sin(a)*66).toFixed(1)}" y="${(-Math.cos(a)*66+7).toFixed(1)}" text-anchor="middle" font-size="20" font-weight="800" fill="#333">${n(i)}</text>`}
+  const ha=((h%12)*30+m*.5),ma=m*6;
+  s+=`<line x1="0" y1="0" x2="0" y2="-44" stroke="#1e88e5" stroke-width="9" stroke-linecap="round" transform="rotate(${ha})"/><line x1="0" y1="0" x2="0" y2="-74" stroke="#43a047" stroke-width="6" stroke-linecap="round" transform="rotate(${ma})"/><circle r="7" fill="#333"/></svg>`;
+  return s;
+}
+function pieSVG(den,k,col){
+  let s='<svg viewBox="-105 -105 210 210" class="pie"><circle r="100" fill="#2e7d32"/><circle r="94" fill="#fff"/>';
+  for(let i=0;i<den;i++){const a1=i/den*2*Math.PI,a2=(i+1)/den*2*Math.PI,r=92,x1=Math.sin(a1)*r,y1=-Math.cos(a1)*r,x2=Math.sin(a2)*r,y2=-Math.cos(a2)*r;
+    s+=`<path d="M0 0L${x1.toFixed(1)} ${y1.toFixed(1)}A${r} ${r} 0 ${a2-a1>Math.PI?1:0} 1 ${x2.toFixed(1)} ${y2.toFixed(1)}Z" fill="${i<k?col:'#fffde7'}" stroke="#795548" stroke-width="2.5"/>`}
+  if(col==='#e53935'){for(let i=0;i<k*3;i++){const a=(rand(5,95)/100)*(k/den)*2*Math.PI,r=rand(30,75);s+=`<ellipse cx="${(Math.sin(a)*r).toFixed(1)}" cy="${(-Math.cos(a)*r).toFixed(1)}" rx="3" ry="5" fill="#212121" transform="rotate(${(a*180/Math.PI).toFixed(0)} ${(Math.sin(a)*r).toFixed(1)} ${(-Math.cos(a)*r).toFixed(1)})"/>`}}
+  return s+'</svg>';
+}
+const frac=(a,b)=>`<span class="frac"><span>${n(a)}</span><span>${n(b)}</span></span>`;
+const SHAPES={
+ circle:{bn:'বৃত্ত',en:'Circle',d:'<circle cx="50" cy="50" r="42"/>',ex:'⚽ 🍪 🕐'},
+ square:{bn:'বর্গ',en:'Square',d:'<rect x="12" y="12" width="76" height="76" rx="3"/>',ex:'🧇 🎲'},
+ triangle:{bn:'ত্রিভুজ',en:'Triangle',d:'<polygon points="50,8 94,90 6,90"/>',ex:'🍕 ⛺'},
+ rectangle:{bn:'আয়ত',en:'Rectangle',d:'<rect x="5" y="25" width="90" height="50" rx="3"/>',ex:'📱 🚪 📖'},
+ oval:{bn:'ডিম্বাকার',en:'Oval',d:'<ellipse cx="50" cy="50" rx="46" ry="30"/>',ex:'🥚 🏉'},
+ star:{bn:'তারা',en:'Star',d:'<polygon points="50,5 61,38 96,38 68,59 79,93 50,72 21,93 32,59 4,38 39,38"/>',ex:'⭐'},
+ diamond:{bn:'রুইতন',en:'Diamond',d:'<polygon points="50,4 92,50 50,96 8,50"/>',ex:'🪁 ♦️'},
+ heart:{bn:'হৃদয়',en:'Heart',d:'<path d="M50 90C20 68 4 52 4 32 4 16 16 6 30 6c9 0 16 5 20 12 4-7 11-12 20-12 14 0 26 10 26 26 0 20-16 36-46 58z"/>',ex:'❤️ ♥️'},
+ pentagon:{bn:'পঞ্চভুজ',en:'Pentagon',d:'<polygon points="50,5 95,38 78,92 22,92 5,38"/>',ex:'🏠'},
+ hexagon:{bn:'ষড়ভুজ',en:'Hexagon',d:'<polygon points="27,8 73,8 96,50 73,92 27,92 4,50"/>',ex:'🐝 🍯'},
+};
+const PAL=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#fdd835','#d81b60'];
+const shapeSVG=(k,c)=>`<svg viewBox="0 0 100 100" style="width:150px;height:150px"><g fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="2">${SHAPES[k].d}</g></svg>`;
+const shapeMini=(k,c)=>`<svg viewBox="0 0 100 100"><g fill="${c}">${SHAPES[k].d}</g></svg>`;
+function roman(x){const m=[[1000,'M'],[900,'CM'],[500,'D'],[400,'CD'],[100,'C'],[90,'XC'],[50,'L'],[40,'XL'],[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];let s='';for(const[v,r]of m)while(x>=v){s+=r;x-=v}return s}
+
+/* ---------- letters ---------- */
+const BNL=[['অ','অজগর','🐍'],['আ','আম','🥭'],['ই','ইঁদুর','🐭'],['ঈ','ঈগল','🦅'],['উ','উট','🐫'],['ঊ','ঊষা','🌅'],['এ','এক','1️⃣'],['ঐ','ঐরাবত','🐘'],['ও','ওল','🍠'],['ক','কলা','🍌'],['খ','খরগোশ','🐇'],['গ','গরু','🐄'],['ঘ','ঘড়ি','⏰'],['চ','চাঁদ','🌙'],['ছ','ছাতা','☂️'],['জ','জাহাজ','🚢'],['ঝ','ঝুড়ি','🧺'],['ট','টমেটো','🍅'],['ড','ডিম','🥚'],['ঢ','ঢোল','🥁'],['ত','তরমুজ','🍉'],['থ','থালা','🍽️'],['দ','দরজা','🚪'],['ধ','ধান','🌾'],['ন','নৌকা','⛵'],['প','পাখি','🐦'],['ফ','ফুল','🌸'],['ব','বাঘ','🐯'],['ভ','ভালুক','🐻'],['ম','মাছ','🐟'],['র','রকেট','🚀'],['ল','লেবু','🍋'],['শ','শসা','🥒'],['স','সূর্য','☀️'],['হ','হাঁস','🦆']];
+const ENL=[['A','Apple','🍎'],['B','Ball','⚽'],['C','Cat','🐱'],['D','Dog','🐶'],['E','Egg','🥚'],['F','Fish','🐟'],['G','Grapes','🍇'],['H','House','🏠'],['I','Ice cream','🍦'],['J','Jug','🫗'],['K','Kite','🪁'],['L','Lion','🦁'],['M','Mango','🥭'],['N','Nose','👃'],['O','Owl','🦉'],['P','Parrot','🦜'],['Q','Queen','👸'],['R','Rainbow','🌈'],['S','Sun','☀️'],['T','Tiger','🐯'],['U','Umbrella','☂️'],['V','Van','🚐'],['W','Watermelon','🍉'],['Y','Yo-yo','🪀'],['Z','Zebra','🦓']];
+
+/* ---------- 3D shapes (book page 54) ---------- */
+const SH3={
+ cube:{bn:'ঘনক',en:'Cube',svg:c=>`<polygon points="25,35 60,20 95,35 60,50" fill="${c}" opacity=".75"/><polygon points="25,35 60,50 60,92 25,77" fill="${c}"/><polygon points="60,50 95,35 95,77 60,92" fill="${c}" opacity=".55"/>`,ex:'🎲 🧊'},
+ cuboid:{bn:'আয়তাকার ঘনবস্তু',en:'Cuboid',svg:c=>`<polygon points="8,40 30,26 96,26 74,40" fill="${c}" opacity=".75"/><polygon points="8,40 74,40 74,80 8,80" fill="${c}"/><polygon points="74,40 96,26 96,66 74,80" fill="${c}" opacity=".55"/>`,ex:'📦 🧱'},
+ cylinder:{bn:'সিলিন্ডার (বেলন)',en:'Cylinder',svg:c=>`<rect x="25" y="22" width="50" height="60" fill="${c}"/><ellipse cx="50" cy="82" rx="25" ry="9" fill="${c}"/><ellipse cx="50" cy="22" rx="25" ry="9" fill="${c}" opacity=".6" stroke="#0003"/>`,ex:'🥫 🔋'},
+ cone:{bn:'কোণক',en:'Cone',svg:c=>`<path d="M50 8L80 80A30 10 0 0 1 20 80Z" fill="${c}"/><ellipse cx="50" cy="80" rx="30" ry="10" fill="${c}" opacity=".6"/>`,ex:'🍦 🎉'},
+ sphere:{bn:'গোলক',en:'Sphere',svg:c=>`<defs><radialGradient id="sg" cx="35%" cy="30%"><stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="${c}"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient></defs><circle cx="50" cy="50" r="40" fill="url(#sg)"/>`,ex:'⚽ 🌍'},
+};
+const sides={triangle:[3,3],square:[4,4],rectangle:[4,4],pentagon:[5,5],hexagon:[6,6],circle:[0,0],star:[10,10],diamond:[4,4]};
+const LVNAME=[['সহজ','Easy'],['একটু কঠিন','A bit hard'],['মাঝারি','Medium'],['কঠিন','Hard'],['খুব কঠিন','Champion']];
+
+/* ---------- letters with 5 levels ---------- */
+function letterGame(L,isBn){return (st,lv,api)=>{
+  const it=pick(L),k=lv>=4?5:3,others=shuffle(L.filter(x=>x[0]!==it[0])).slice(0,k),opts=shuffle([it,...others]);
+  const spoken=isBn?`${it[0]}, ${it[1]}`:`${it[0]} for ${it[1]}`;
+  if(lv===4){ // listen and find the letter
+    choice(st,api,{bn:`শোনো আর বর্ণটি খুঁজে বের করো: ${it[0]}`,en:`Listen and find the letter: ${it[0]}`,visual:`<button class="bbtn" id="hear" style="font-size:1.4rem">🔊 ${t('আবার শোনো','Listen again')}</button>`,options:opts.map(x=>x[0]),answer:it[0],render:v=>`<span style="font-size:2.6rem">${v}</span>`,onRight:()=>say(spoken,spoken)});
+    st.querySelector('.qtext').textContent=t('শোনো আর বর্ণটি খুঁজে বের করো','Listen and find the letter');st.querySelector('#hear').onclick=()=>say(it[0],it[0]);return}
+  if(lv===5){ // picture -> read the right word
+    choice(st,api,{bn:'ছবির সঠিক নাম কোনটি? পড়ে দেখো',en:'Read and pick the right word for the picture',visual:`<div style="font-size:110px;line-height:1">${it[2]}</div>`,options:opts.map(x=>x[1]),answer:it[1],render:v=>`<span style="font-size:1.6rem">${v}</span>`,onRight:()=>say(spoken,spoken)});return}
+  const mode=lv===3?'pic':(lv===1||Math.random()<.5?'let':'pic');
+  if(mode==='let'){
+    const word=lv===1?`<div style="font-size:1.8rem;font-weight:800;width:100%;text-align:center"><span style="color:#e53935">?</span>${isBn?it[1].slice(it[0].length):it[1].slice(1)}</div>`:'';
+    choice(st,api,{bn:'ছবিটি কোন বর্ণ দিয়ে শুরু?',en:'Which letter does it start with?',visual:`<div style="font-size:110px;line-height:1">${it[2]}</div>${word}`,options:opts.map(x=>x[0]),answer:it[0],render:v=>`<span style="font-size:2.6rem">${v}</span>`,onRight:()=>say(spoken,spoken)});
+  }else choice(st,api,{bn:`${it[0]} দিয়ে কোনটি শুরু?`,en:`Which one starts with ${it[0]}?`,visual:`<div class="bignum" style="font-size:4.5rem">${it[0]}</div>`,options:opts.map(x=>x[2]),answer:it[2],render:v=>`<span style="font-size:3rem">${v}</span>`,onRight:()=>say(spoken,spoken)});
+}}
+
+/* ---------- real taka pictures (used when the photos exist) ---------- */
+const TK={};[1,2,5,10,20,50,100,200,500].forEach(v=>{const i=new Image();i.onload=()=>TK[v]=true;i.src=`images/photos/tk-${v}.jpg`});
+const NC={10:'#f8bbd0',20:'#c5e1a5',50:'#ffe0b2',100:'#b3e5fc',200:'#e1bee7',500:'#ffccbc'};
+const moneyHTML=(v,tag='span',attr='')=>TK[v]?`<${tag} ${attr} class="realmoney ${v<10?'c':''}"><img src="images/photos/tk-${v}.jpg" alt="${v} taka"><span>৳${n(v)}</span></${tag}>`:
+  (v<10?`<${tag} ${attr} class="coin ${v===5?'g':''}">৳${n(v)}</${tag}>`:`<${tag} ${attr} class="note" style="--nc:${NC[v]}">৳${n(v)}</${tag}>`);
+
+/* ---------- GAMES (levels 1-5) ---------- */
+const GAMES={
+count:{sec:'num',ic:'🍎',c:'#ff7043',bn:'গুনে দেখি',en:'Let\'s Count',
+ make(st,lv,api){const o=pick(OBJ);
+  if(lv>=4){const N=lv===4?rand(21,50):rand(51,100),tens=Math.floor(N/10),ones=N%10;
+    let v=`<div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center">${Array.from({length:tens},()=>`<span class="bundle">${n(10)}</span>`).join('')}</div><div class="grp">${Array.from({length:ones},()=>`<span class="ob sm">${o.e}</span>`).join('')||'–'}</div><div class="story">${t('প্রতিটি বাক্সে ১০টি করে '+o.bn+' আছে','Each box holds 10 '+o.en)}</div>`;
+    choice(st,api,{bn:`মোট কয়টি ${o.bn}? দশক আর একক গোনো`,en:`How many ${o.en} in all? Count tens and ones`,visual:v,options:numOpts(N,1,110,[N+10,N-10,ones*10+tens].filter(x=>x>0&&x!==N)),answer:N,onRight:()=>say(`${tens}টি দশ আর ${ones}টি এক, মোট ${N}`,`${tens} tens and ${ones} ones make ${N}`)});return}
+  const max=[5,10,20][lv-1],min=lv===3?6:1,N=rand(min,max);
+  let v='';for(let g=0;g<N;g+=5){v+='<div class="grp">';for(let i=g;i<Math.min(N,g+5);i++)v+=`<button class="ob${N>10?' sm':''}" style="animation-delay:${i*35}ms">${o.e}</button>`;v+='</div>'}
+  choice(st,api,{bn:`কয়টি ${o.bn} আছে? ছুঁয়ে ছুঁয়ে গোনো!`,en:`How many ${o.en}? Tap each to count!`,visual:v,options:numOpts(N,1,max+2),answer:N});
+  let c=0;st.querySelectorAll('.ob').forEach(b=>b.onclick=()=>{if(b.classList.contains('cnt'))return;c++;b.dataset.n=n(c);b.classList.add('cnt');sfx.tap();say(n(c),String(c))});
+ }},
+add:{sec:'num',ic:'➕',c:'#26a69a',bn:'যোগ-বিয়োগ',en:'Add & Take Away',
+ make(st,lv,api){const o=pick(OBJ.slice(0,9)),k=pick(KIDS);
+  if(lv>=4){let a,b,ans,eq,bn,en;const sub=Math.random()<.5;
+    if(lv===4){if(!sub){a=rand(11,60);b=rand(1,9)+10*rand(0,Math.min(3,9-Math.floor(a/10)));while(a%10+b%10>9)b--;ans=a+b}else{a=rand(25,99);b=rand(1,a%10||1)+10*rand(0,Math.floor(a/10)-1);if(b>a)b=a%10;ans=a-b}}
+    else{if(Math.random()<.35){a=rand(5,40);ans=rand(a+5,90);b=ans-a;eq=`${n(a)} + ? = ${n(ans)}`;choice(st,api,{bn:`খালি ঘরে কোন সংখ্যা বসবে?`,en:`What number is missing?`,visual:`<div class="eq">${eq}</div>`,options:numOpts(b,0,100,[b+1,b-1,b+10]),answer:b});return}
+      if(!sub){a=rand(15,70);b=rand(6,99-a);ans=a+b}else{a=rand(30,100);b=rand(6,a-5);ans=a-b}}
+    eq=`${n(a)} ${sub?'−':'+'} ${n(b)} = ?`;
+    bn=sub?`${k[0]}র কাছে ${n(a)} টাকা ছিল। ${n(b)} টাকা খরচ করল। কত টাকা রইল?`:`${k[0]} সকালে ${n(a)}টি আর বিকেলে ${n(b)}টি ${o.bn} পেল। মোট কয়টি?`;
+    en=sub?`${k[1]} had ${a} taka and spent ${b}. How much is left?`:`${k[1]} got ${a} ${o.en} in the morning and ${b} in the afternoon. How many in all?`;
+    choice(st,api,{bn,en,visual:`<div class="eq">${eq}</div>`,options:numOpts(ans,0,200,[ans+10,ans-10,ans+1]),answer:ans});return}
+  const sub=lv>1&&Math.random()<(lv===3?.5:.35);const max=[5,10,20][lv-1];let a,b,ans,v,bn,en;
+  if(!sub){a=rand(1,max-1);b=rand(1,max-a);ans=a+b;
+   const grp=x=>{let s='<div class="grp">';for(let i=0;i<x;i++)s+=`<span class="ob${ans>10?' sm':''}">${o.e}</span>`;return s+'</div>'};
+   v=`${grp(a)}<span class="sym">+</span>${grp(b)}<div class="eq">${n(a)} + ${n(b)} = ?</div>`;
+   bn=`${k[0]}র কাছে ${n(a)}টি ${o.bn} আছে। আরও ${n(b)}টি পেল। এখন মোট কয়টি?`;en=`${k[1]} has ${a} ${o.en}. ${k[1]} gets ${b} more. How many now?`;
+  }else{a=rand(2,max);b=rand(1,a-1);ans=a-b;let s='<div class="grp">';for(let i=0;i<a;i++)s+=`<span class="ob${a>10?' sm':''} ${i>=a-b?'gone':''}">${o.e}</span>`;s+='</div>';
+   v=`${s}<div class="eq">${n(a)} − ${n(b)} = ?</div>`;bn=`${n(a)}টি ${o.bn} ছিল। ${n(b)}টি চলে গেল। কয়টি রইল?`;en=`There were ${a} ${o.en}. ${b} went away. How many are left?`}
+  choice(st,api,{bn,en,visual:v,options:numOpts(ans,0,max+2,[ans+1,ans-1]),answer:ans});
+ }},
+compare:{sec:'num',ic:'🐊',c:'#66bb6a',bn:'বড়-ছোট (>, <, =)',en:'Bigger or Smaller',
+ make(st,lv,api){const nm={'>':['বড়','is greater than'],'<':['ছোট','is less than'],'=':['সমান','is equal to']};let L,R,lv_,a,b;
+  if(lv===5){const x=rand(2,20),y=rand(2,20),z=rand(5,40);a=x+y;b=z;if(Math.random()<.25)b=a;L=`${n(x)} + ${n(y)}`;R=n(b)}
+  else{const max=[10,50,100,1000][lv-1];a=rand(1,max);b=Math.random()<.2?a:(lv===4?a+rand(-60,60):rand(1,max));if(b<1)b=rand(1,max);L=n(a);R=n(b)}
+  const ans=a>b?'>':a<b?'<':'=';
+  choice(st,api,{bn:'মাঝখানে কোন চিহ্ন বসবে?',en:'Which sign goes in the middle?',visual:`<div class="bigcards"><div class="bignum" style="${lv>=4?'font-size:2.2rem':''}">${L}</div><div class="hole">?</div><div class="bignum" style="${lv>=4?'font-size:2.2rem':''}">${R}</div></div><div class="story">🐊 ${t('কুমিরের মুখ সবসময় বড় সংখ্যার দিকে খোলা!','The crocodile mouth always opens to the bigger number!')}</div>`,
+   options:['>','<','='],answer:ans,render:v=>`${v}<small>${t(nm[v][0],nm[v][1])}</small>`});
+  st.querySelector('.opts').style.gridTemplateColumns='1fr 1fr 1fr';
+ }},
+evenodd:{sec:'num',ic:'🎈',c:'#ec407a',bn:'জোড়-বিজোড় বেলুন',en:'Even-Odd Balloons',
+ make(st,lv,api){const max=[20,50,100,500,1000][lv-1],total=lv>=4?12:9,even=Math.random()<.5,want=rand(3,lv>=4?6:5);const set=new Set();
+  while(set.size<want){const x=rand(1,max);if((x%2===0)===even)set.add(x)}while(set.size<total){const x=rand(1,max);if((x%2===0)!==even)set.add(x)}
+  const nums=shuffle([...set]),cols=['#ef5350','#42a5f5','#66bb6a','#ffa726','#ab47bc','#26c6da'];
+  head(st,`সব ${even?'জোড়':'বিজোড়'} সংখ্যার বেলুন ফাটাও!`,`Pop all the ${even?'EVEN':'ODD'} number balloons!`,
+   `<div class="story" style="margin-bottom:8px">${t('জোড়: শেষ অঙ্ক ০, ২, ৪, ৬, ৮ · বিজোড়: শেষ অঙ্ক ১, ৩, ৫, ৭, ৯','Even ends in 0, 2, 4, 6, 8 · Odd ends in 1, 3, 5, 7, 9')}</div><div class="balloons">${nums.map((x,i)=>`<button class="bal" style="--c:${cols[i%6]};--d:${i%3};${x>99?'font-size:1.4rem':''}" data-v="${x}">${n(x)}</button>`).join('')}</div>`);
+  let left=want;st.querySelectorAll('.bal').forEach(b=>b.onclick=()=>{const x=+b.dataset.v;if((x%2===0)===even){b.classList.add('popd');sfx.pop();if(--left===0)api.ok()}else{b.classList.remove('no');void b.offsetWidth;b.classList.add('no');api.bad()}});
+ }},
+flower:{sec:'num',ic:'🌼',c:'#ffa000',bn:'গুণের ফুল',en:'Times Flower',
+ make(st,lv,api){const c=[rand(2,5),rand(2,10),rand(6,12),rand(11,20),rand(2,20)][lv-1];const petals=shuffle([1,2,3,4,5,6,7,8,9,10]);const hi=rand(0,9),p=petals[hi],ans=c*p;
+  if(lv===5){choice(st,api,{bn:`${n(c)} × ? = ${n(ans)} · লাল পাপড়িতে কোন সংখ্যা?`,en:`${c} × ? = ${ans} · Which number is on the red petal?`,visual:flowerSVG(c,petals.map((x,i)=>i===hi?'?':x),hi),options:numOpts(p,1,10,[p+1,p-1]),answer:p,onRight:()=>say(`${ans} ভাগ ${c} সমান ${p}`,`${ans} divided by ${c} is ${p}`)});return}
+  choice(st,api,{bn:`লাল পাপড়ি: ${n(c)} × ${n(p)} = কত?`,en:`Red petal: ${c} × ${p} = ?`,visual:flowerSVG(c,petals,hi),options:numOpts(ans,1,ans+30,[c*(p+1),c*(p-1),(c+1)*p,(c-1)*p].filter(x=>x>0)),answer:ans,
+   onRight:()=>say(`${c} গুণ ${p} সমান ${ans}`,`${c} times ${p} is ${ans}`)});
+ }},
+fraction:{sec:'num',ic:'🍉',c:'#e53935',bn:'ভাগের মজা (ভগ্নাংশ)',en:'Fraction Fruits',
+ make(st,lv,api){const col=pick(['#e53935','#ffb74d']);
+  if(lv===5){const d1=pick([2,3,4,6,8]),k1=rand(1,d1-1),d2=pick([2,3,4,6,8]),k2=rand(1,d2-1);const v1=k1/d1,v2=k2/d2;const ans=Math.abs(v1-v2)<1e-9?'=':v1>v2?'L':'R';
+   choice(st,api,{bn:'কোন ফলে বেশি অংশ রং করা?',en:'Which fruit has more coloured?',visual:`<div style="display:flex;gap:10px;align-items:center;justify-content:center;width:100%"><div style="text-align:center;width:45%">${pieSVG(d1,k1,col)}<div class="sym">${frac(k1,d1)}</div></div><div style="text-align:center;width:45%">${pieSVG(d2,k2,'#7e57c2')}<div class="sym">${frac(k2,d2)}</div></div></div>`,
+    options:['L','R','='],answer:ans,render:v=>v==='L'?t('⬅️ বাম','⬅️ Left'):v==='R'?t('ডান ➡️','Right ➡️'):t('সমান','Equal'),small:'1.3rem'});st.querySelectorAll('.pie').forEach(p=>p.style.width='100%');st.querySelector('.opts').style.gridTemplateColumns='1fr 1fr 1fr';return}
+  const den=[pick([2,4]),pick([3,4,6,8]),rand(5,10),rand(6,12)][lv-1]||rand(6,12);const k=rand(1,den-1);
+  const cand=[[k,den],[den-k,den],[k,den+1],[k+1,den],[Math.max(1,k-1),den],[den,k]];const seen=new Set(),opts=[];for(const c of cand){const s=c.join('/');if(!seen.has(s)&&c[0]>0&&c[1]>0&&opts.length<4){seen.add(s);opts.push(s)}}
+  choice(st,api,{bn:'কত ভাগ রং করা আছে?',en:'What part is coloured?',visual:pieSVG(den,k,col),options:shuffle(opts),answer:`${k}/${den}`,render:v=>{const[a,b]=v.split('/');return frac(a,b)},onRight:()=>say(`${den} ভাগের ${k} ভাগ`,`${k} out of ${den} parts`)});
+ }},
+roman:{sec:'num',ic:'🏛️',c:'#5c6bc0',bn:'রোমান সংখ্যা',en:'Roman Numbers',
+ make(st,lv,api){const max=[10,20,50,100,1000][lv-1];let x=rand(1,max);if(lv===5&&Math.random()<.4)x=pick([500,1000,1971,1952,2026,900,400]);else if(lv>=3&&Math.random()<.3)x=pick([40,50,60,90,100].filter(y=>y<=max));
+  const near=numOpts(x,1,Math.max(max,x)+50,[x+1,x-1,x+10,x-10,x+100].filter(y=>y>0));
+  const key=`<div class="story">I=${n(1)} · V=${n(5)} · X=${n(10)} · L=${n(50)} · C=${n(100)}${lv>=5?` · D=${n(500)} · M=${n(1000)}`:''}</div>`;
+  if(Math.random()<.5)choice(st,api,{bn:'এই রোমান সংখ্যাটি কত?',en:'What number is this?',visual:`<div class="bignum" style="font-family:Georgia,serif">${roman(x)}</div>${lv>=4?key:''}`,options:near,answer:x});
+  else choice(st,api,{bn:`${n(x)} কে রোমানে কী লেখে?`,en:`How do we write ${x} in Roman?`,visual:`<div class="bignum">${n(x)}</div>${key}`,options:near.map(roman),answer:roman(x),render:v=>`<span style="font-family:Georgia,serif;font-size:${v.length>6?'1.2rem':'1.8rem'}">${v}</span>`});
+ }},
+clock:{sec:'life',ic:'🕐',c:'#42a5f5',bn:'ঘড়ি দেখি',en:'Tell the Time',
+ make(st,lv,api){const nx=H=>H%12+1,pv=H=>(H+10)%12+1;
+  const words=(H,M)=>M===0?[`${n(H)}টা`,`${H} o'clock`]:M===30?[`সাড়ে ${n(H)}টা`,`half past ${H}`]:M===15?[`সোয়া ${n(H)}টা`,`quarter past ${H}`]:M===45?[`পৌনে ${n(nx(H))}টা`,`quarter to ${nx(H)}`]:[`${n(H)}টা বেজে ${n(M)} মিনিট`,`${M} minutes past ${H}`];
+  const dig=(H,M)=>`${n(H)}:${n(String(M).padStart(2,'0'))}`;const key=(H,M)=>`${H}:${M}`;
+  if(lv===5){const sh=rand(1,9),sm=pick([0,30]),dur=pick([[1,0],[1,30],[2,0],[2,30],[0,30],[3,0]]);let em=sm+dur[1],eh=sh+dur[0]+Math.floor(em/60);em%=60;eh=(eh-1)%12+1;
+   const set=new Set([key(eh,em)]);[[eh,(em+30)%60],[nx(eh),em],[pv(eh),em],[sh,sm]].forEach(([H,M])=>{if(set.size<4)set.add(key(H,M))});
+   const k=pick(KIDS);choice(st,api,{bn:`${k[0]} ${dig(sh,sm)}-এ খেলা শুরু করল। খেলা চলল ${n(dur[0])} ঘণ্টা ${n(dur[1])} মিনিট। খেলা কখন শেষ হলো?`,en:`${k[1]} started playing at ${sh}:${String(sm).padStart(2,'0')}. The game lasted ${dur[0]} hours ${dur[1]} minutes. When did it end?`,visual:clockSVG(sh,sm),options:shuffle([...set]),answer:key(eh,em),render:v=>{const[H,M]=v.split(':').map(Number);return dig(H,M)}});return}
+  const mins=[[0],[0,30],[0,15,30,45],[0,5,10,15,20,25,30,35,40,45,50,55]][lv-1];const h=rand(1,12),m=pick(mins);
+  const set=new Set([key(h,m)]);[[nx(h),m],[pv(h),m],[h,pick(mins.length>1?mins.filter(x=>x!==m):[0])],[m===0?h:nx(h),0],[rand(1,12),pick(mins)]].forEach(([H,M])=>{if(set.size<4)set.add(key(H,M))});
+  while(set.size<4)set.add(key(rand(1,12),pick(mins)));
+  choice(st,api,{bn:'ঘড়িতে এখন কয়টা বাজে?',en:'What time is it?',visual:`${clockSVG(h,m)}<div class="story">${t('ছোট কাঁটা 🔵 = ঘণ্টা · বড় কাঁটা 🟢 = মিনিট','Short hand 🔵 = hour · Long hand 🟢 = minutes')}</div>`,
+   options:shuffle([...set]),answer:key(h,m),render:v=>{const[H,M]=v.split(':').map(Number),wd=words(H,M);return `${dig(H,M)}<small>${t(wd[0],wd[1])}</small>`},onRight:()=>{const wd=words(h,m);say(wd[0],wd[1])}});
+ }},
+taka:{sec:'life',ic:'💰',c:'#8d6e63',bn:'টাকার দোকান',en:'Taka Shop',
+ make(st,lv,api){
+  /* [emoji, bn, en, min price, max price] : real shop prices in Bangladesh */
+  const SH=[['🍬','লজেন্স','candy',1,5],['🍌','কলা','banana',5,10],['✏️','পেন্সিল','pencil',5,10],['🎈','বেলুন','balloon',5,15],['🥚','ডিম','egg',12,15],['🪁','ঘুড়ি','kite',10,30],['🧃','জুস','juice',20,35],['🥭','আম','mango',20,40],['🍦','আইসক্রিম','ice cream',20,50],['🍞','পাউরুটি','bread',30,50],['📒','খাতা','notebook',30,60],['🥛','দুধ','milk',40,90],['⚽','বল','ball',80,150],['🍉','তরমুজ','watermelon',100,250],['🎒','স্কুল ব্যাগ','school bag',300,450],['👟','জুতা','shoes',350,480]];
+  const under=m=>SH.filter(x=>x[4]<=m),price=x=>{const v=rand(x[3],x[4]);return v>20?Math.round(v/5)*5:v};
+  const two=m=>{const a=pick(under(m));let b=pick(under(m));while(b===a)b=pick(under(m));return[a,b]};
+  const tag=(x,p)=>`<div class="tagit"><span>${x[0]}</span><b>৳${n(p)}</b></div>`;
+  const shop=(list,right='')=>`<div class="shop">${list.map(([x,p])=>tag(x,p)).join('')}${right?`<div class="shopR">${right}</div>`:''}</div>`;
+  const wallet=v=>`<div class="wallet">👛 ${t('তোমার কাছে','You have')}<br>${moneyHTML(v)}</div>`;
+  const tk=v=>`৳ ${n(v)}`;
+  /* tap notes and coins to make an exact amount */
+  function pay(target,denoms,bn,en,top,explain){
+    head(st,bn,en,`<div class="visual">${top}
+      <div class="tray" id="tray"><span style="color:#bcaaa4">${t('এখানে টাকা আসবে','Money goes here')}</span></div>
+      <div class="paid"><span id="paid">${t('দিয়েছ','Given')}: ৳${n(0)}</span> <button class="smallbtn" id="clr">↺ ${t('মুছে ফেলো','Clear')}</button></div></div>
+      <div class="money">${denoms.map(v=>moneyHTML(v,'button',`data-v="${v}"`)).join('')}</div>`);
+    let tot=0,done=false;const tray=st.querySelector('#tray'),paid=st.querySelector('#paid');
+    const upd=()=>{paid.textContent=`${t('দিয়েছ','Given')}: ৳${n(tot)}`};const clear=()=>{tot=0;tray.innerHTML='';upd()};st.querySelector('#clr').onclick=clear;
+    st.querySelectorAll('.money [data-v]').forEach(b=>b.onclick=()=>{if(done)return;const v=+b.dataset.v;if(tot===0)tray.innerHTML='';tot+=v;tray.insertAdjacentHTML('beforeend',moneyHTML(v));upd();sfx.tap();
+      if(tot===target){done=true;burstAt(tray);api.ok();if(explain){SAYQ=true;say(...explain);SAYQ=false}}else if(tot>target){api.bad(t('বেশি হয়ে গেছে! আবার দাও','Too much! Try again'));setTimeout(clear,700)}})}
+  const ask=(bn,en,visual,ans,extra,explain)=>choice(st,api,{bn,en,visual,options:numOpts(ans,0,ans+60,extra),answer:ans,render:tk,onRight:explain?()=>say(...explain):null});
+
+  /* Level 1-2: pay the exact price */
+  if(lv<=2){const x=pick(under(lv===1?15:60)),p=price(x);
+    return pay(p,lv===1?[1,2,5,10]:[1,2,5,10,20,50],`একটি ${x[1]} কিনতে ঠিক ${n(p)} টাকা দাও`,`Pay exactly ${p} taka for a ${x[2]}`,shop([[x,p]]))}
+
+  /* Level 3: shopping: total cost, money left, pay for two things */
+  if(lv===3){const mode=pick(['total','left','pay2']);
+    if(mode==='total'){const[a,b]=two(40),pa=price(a),pb=price(b),s=pa+pb;
+      return ask(`তুমি একটি ${a[1]} আর একটি ${b[1]} কিনলে। মোট কত টাকা দিতে হবে?`,`You buy a ${a[2]} and a ${b[2]}. How much do you pay in all?`,shop([[a,pa],[b,pb]]),s,[s+10,s-10,s+1,Math.abs(pa-pb)],[`${pa} যোগ ${pb} সমান ${s} টাকা`,`${pa} plus ${pb} is ${s} taka`])}
+    if(mode==='left'){const have=pick([20,50,100]),x=pick(under(have-1)),p=Math.min(price(x),have-1),l=have-p;
+      return ask(`তোমার কাছে ${n(have)} টাকা আছে। ${n(p)} টাকা দিয়ে একটি ${x[1]} কিনলে। তোমার কাছে কত টাকা বাকি থাকল?`,`You have ${have} taka. You buy a ${x[2]} for ${p} taka. How much money is left?`,shop([[x,p]],wallet(have)),l,[l+10,l-10,p,l+5],[`${have} বিয়োগ ${p} সমান ${l} টাকা`,`${have} minus ${p} is ${l} taka`])}
+    const[a,b]=two(30),pa=price(a),pb=price(b),s=pa+pb;
+    return pay(s,[1,2,5,10,20,50],`একটি ${a[1]} আর একটি ${b[1]}। দুটোর জন্য ঠিক কত টাকা দেবে? টাকা চেপে দাও`,`A ${a[2]} and a ${b[2]}. Pay the exact total for both`,shop([[a,pa],[b,pb]]),[`দারুণ! ${pa} যোগ ${pb} সমান ${s} টাকা`,`${pa} plus ${pb} is ${s} taka`])}
+
+  /* Level 4: change: you are the shopkeeper, give the change back */
+  if(lv===4){const N=pick([20,50,100,100,200]),x=pick(SH.filter(y=>y[3]<N)),p=Math.min(price(x),N-1),ch=N-p;
+    const top=shop([[x,p]],`<div class="wallet">${t('ক্রেতা দিল','Customer gave')}<br>${moneyHTML(N)}</div>`),exp=[`${N} বিয়োগ ${p} সমান ${ch} টাকা ফেরত`,`${N} minus ${p} is ${ch} taka change`];
+    if(Math.random()<.5)return ask(`একটি ${x[1]}, দাম ${n(p)} টাকা। তুমি ${n(N)} টাকার নোট দিলে। কত টাকা ফেরত পাবে?`,`A ${x[2]} costs ${p} taka. You give a ${N} taka note. How much change do you get back?`,top,ch,[ch+10,ch-10,p,ch+5],exp);
+    return pay(ch,[1,2,5,10,20,50,100].filter(v=>v<N),`তুমি এখন দোকানদার! ক্রেতা ${n(p)} টাকার ${x[1]} কিনে ${n(N)} টাকা দিল। ঠিক কত টাকা ফেরত দেবে? টাকা চেপে দাও`,`You are the shopkeeper! A customer buys a ${x[2]} for ${p} taka and gives ${N} taka. Give back the exact change`,top,exp)}
+
+  /* Level 5: big market: many things + big note, money owed (baki), which note is enough */
+  const mode=pick(['multi','multi','baki','note']);
+  if(mode==='multi'){const k=Math.random()<.5?2:3,list=[];while(list.length<k){const x=pick(under(90));if(!list.some(y=>y[0]===x))list.push([x,price(x)])}
+    const s=list.reduce((a,c)=>a+c[1],0),N=[100,200,500].find(v=>v>s),ch=N-s;
+    return ask(`তুমি ${list.map(y=>y[0][1]).join(', ')} কিনলে। দোকানিকে ${n(N)} টাকার নোট দিলে। কত টাকা ফেরত পাবে?`,`You buy ${list.map(y=>'a '+y[0][2]).join(', ')}. You give a ${N} taka note. How much change do you get?`,shop(list,`<div class="wallet">${t('দিলে','You give')}<br>${moneyHTML(N)}</div>`),ch,[ch+10,ch-10,s,ch+5],[`মোট দাম ${s} টাকা। ${N} বিয়োগ ${s} সমান ${ch} টাকা ফেরত`,`Total ${s} taka. ${N} minus ${s} is ${ch} taka change`])}
+  if(mode==='baki'){const x=pick(SH.filter(y=>y[3]>=20&&y[4]<=250)),p=price(x),have=Math.max(5,Math.round(rand(Math.ceil(p/3),Math.floor(p*2/3))/5)*5),b=p-have;
+    return ask(`একটি ${x[1]}, দাম ${n(p)} টাকা। তোমার কাছে আছে মাত্র ${n(have)} টাকা। সব দিয়ে দিলে দোকানে কত টাকা বাকি থাকবে?`,`A ${x[2]} costs ${p} taka. You have only ${have} taka. If you give it all, how much do you still owe the shop?`,shop([[x,p]],`<div class="wallet">👛 ${t('তোমার কাছে','You have')}<br><b class="price">৳${n(have)}</b></div>`),b,[b+10,b-10,have,b+5],[`${p} বিয়োগ ${have} সমান ${b} টাকা বাকি`,`${p} minus ${have} is ${b} taka still owed`])}
+  const x=pick(SH.filter(y=>y[3]>=8)),p=price(x),notes=[10,20,50,100,200,500],ans=notes.find(v=>v>=p);
+  const opts=shuffle([ans,...shuffle(notes.filter(v=>v!==ans)).slice(0,3)]);
+  choice(st,api,{bn:`একটি ${x[1]}, দাম ${n(p)} টাকা। সবচেয়ে ছোট কোন একটা নোট দিয়ে এটা কেনা যাবে?`,en:`A ${x[2]} costs ${p} taka. Which is the smallest single note that can pay for it?`,visual:shop([[x,p]]),options:opts,answer:ans,render:v=>moneyHTML(v),small:'1rem',
+    hint:t('এই নোটে টাকা কম পড়বে বা অনেক বেশি','Not enough, or a much bigger note'),onRight:()=>say(`${ans} টাকার নোট দিলে ${ans-p} টাকা ফেরত পাবে`,`With a ${ans} taka note you get ${ans-p} taka back`)});
+ }},
+calendar:{sec:'life',ic:'📅',c:'#7e57c2',bn:'দিন ও মাস',en:'Days & Months',
+ make(st,lv,api){
+  if(lv===5){const F=[['১ মিনিটে কত সেকেন্ড?','How many seconds in 1 minute?',60,[30,100,24]],['১ ঘণ্টায় কত মিনিট?','How many minutes in 1 hour?',60,[100,30,24]],['১ দিনে কত ঘণ্টা?','How many hours in 1 day?',24,[12,60,30]],['১ সপ্তাহে কত দিন?','How many days in 1 week?',7,[5,10,30]],['১ বছরে কত মাস?','How many months in 1 year?',12,[10,7,52]],['১ বছরে কত দিন?','How many days in 1 year?',365,[366,300,52]],['অধিবর্ষে (লিপ ইয়ার) কত দিন?','How many days in a leap year?',366,[365,360,400]],['১ বছরে কত সপ্তাহ?','How many weeks in 1 year?',52,[12,48,365]],['১ যুগ (দশক) = কত বছর?','1 decade = how many years?',10,[12,100,5]],['১ শতাব্দী = কত বছর?','1 century = how many years?',100,[10,1000,50]],['ফেব্রুয়ারি মাসে সাধারণত কত দিন?','How many days in February (usually)?',28,[30,31,29]],['রজত জয়ন্তী কত বছরে?','Silver jubilee is after how many years?',25,[50,10,75]],['সুবর্ণ জয়ন্তী কত বছরে?','Golden jubilee is after how many years?',50,[25,100,60]]];
+   const q=pick(F);choice(st,api,{bn:q[0],en:q[1],visual:'<div style="font-size:80px">⏳</div>',options:shuffle([q[2],...q[3]]),answer:q[2]});return}
+  if(lv===4){const i=rand(0,6),k=rand(2,6),ans=(i+k)%7;const o=new Set([ans]);while(o.size<4)o.add(rand(0,6));
+   choice(st,api,{bn:`আজ ${DAYS[i][0]}। ${n(k)} দিন পরে কী বার হবে?`,en:`Today is ${DAYS[i][1]}. What day will it be in ${k} days?`,visual:`<div class="chips">${DAYS.map((d,j)=>`<span class="chip ${j===i?'me':''}">${t(d[0],d[1])}</span>`).join('')}</div>`,options:shuffle([...o]),answer:ans,render:v=>bi(DAYS[v]),small:'1.3rem'});return}
+  const types=['dayAfter','dayBefore'];if(lv>=2)types.push('monAfter','monBefore');if(lv>=3)types.push('monNth','bmonAfter');const ty=pick(types);
+  let L,i,ans,bn,en,vis='';const mk=(arr,a)=>{const o=new Set([a]);while(o.size<4)o.add(rand(0,arr.length-1));return shuffle([...o])};
+  if(ty.startsWith('day')){L=DAYS;i=rand(0,6);ans=ty==='dayAfter'?(i+1)%7:(i+6)%7;bn=`${DAYS[i][0]}-এর ${ty==='dayAfter'?'পরের':'আগের'} দিন কোনটি?`;en=`Which day comes ${ty==='dayAfter'?'after':'before'} ${DAYS[i][1]}?`;
+   vis=lv===1?`<div class="chips">${DAYS.map((d,j)=>`<span class="chip ${j===i?'me':j===ans?'q':''}">${j===ans?'?':t(d[0],d[1])}</span>`).join('')}</div>`:'<div style="font-size:90px">📅</div>';
+  }else if(ty==='monAfter'||ty==='monBefore'){L=MONTHS;i=rand(0,11);ans=ty==='monAfter'?(i+1)%12:(i+11)%12;bn=`${MONTHS[i][0]} মাসের ${ty==='monAfter'?'পরের':'আগের'} মাস কোনটি?`;en=`Which month comes ${ty==='monAfter'?'after':'before'} ${MONTHS[i][1]}?`;vis='<div style="font-size:90px">🗓️</div>';
+  }else if(ty==='monNth'){L=MONTHS;ans=rand(0,11);bn=`বছরের ${ORD[ans][0]} মাস কোনটি?`;en=`Which is the ${ORD[ans][1]} month of the year?`;vis=`<div class="bignum">${t(ORD[ans][0],ORD[ans][1])}</div>`;
+  }else{L=BMONTHS;i=rand(0,11);ans=(i+1)%12;bn=`বাংলা মাস ${BMONTHS[i][0]}-এর পরের মাস কোনটি?`;en=`Which Bangla month comes after ${BMONTHS[i][1]}?`;vis=`<div class="story">🎉 ${t('পহেলা বৈশাখ = বাংলা নববর্ষ','Pohela Boishakh = Bangla New Year')}</div>`}
+  choice(st,api,{bn,en,visual:vis,options:mk(L,ans),answer:ans,render:v=>bi(L[v]),small:'1.35rem',onRight:()=>say(L[ans][0],L[ans][1])});
+ }},
+direction:{sec:'life',ic:'🧭',c:'#00897b',bn:'দিক চিনি',en:'Find Directions',
+ make(st,lv,api){const D={N:['উত্তর','North'],S:['দক্ষিণ','South'],E:['পূর্ব','East'],W:['পশ্চিম','West'],NE:['উত্তর-পূর্ব','North-East'],NW:['উত্তর-পশ্চিম','North-West'],SE:['দক্ষিণ-পূর্ব','South-East'],SW:['দক্ষিণ-পশ্চিম','South-West']};
+  if(lv>=4&&Math.random()<.6){const ring=['N','NE','E','SE','S','SW','W','NW'];const four=['N','E','S','W'];
+   if(lv===4){const f=pick(four),turn=pick([['ডানে','right',2],['বামে','left',-2],['পেছনে','around',4]]);const ans=ring[(ring.indexOf(f)+turn[2]+8)%8];
+    choice(st,api,{bn:`তুমি ${D[f][0]} দিকে মুখ করে আছ। ${turn[0]} ঘুরলে কোন দিকে মুখ হবে?`,en:`You face ${D[f][1]}. Turn ${turn[1]}. Which way do you face now?`,visual:'<div style="font-size:90px">🧍</div>',options:shuffle(four),answer:ans,render:v=>bi(D[v]),small:'1.3rem'});return}
+   const f=pick(ring),ans=ring[(ring.indexOf(f)+4)%8];choice(st,api,{bn:`${D[f][0]}-এর ঠিক উল্টো দিক কোনটি?`,en:`What is the exact opposite of ${D[f][1]}?`,visual:'<div style="font-size:90px">🧭</div>',options:shuffle([ans,...shuffle(ring.filter(x=>x!==ans)).slice(0,3)]),answer:ans,render:v=>bi(D[v]),small:'1.2rem'});return}
+  const things=shuffle([['🏠','বাড়ি','house'],['🌳','গাছ','tree'],['⛵','নৌকা','boat'],['🏫','স্কুল','school'],['🐄','গরু','cow'],['🌾','ধানক্ষেত','paddy field'],['🛺','অটোরিকশা','auto-rickshaw'],['🐟','পুকুর','pond']]);
+  const dirs=lv>=3?['NW','N','NE','W','E','SW','S','SE']:['N','W','E','S'];const place={};dirs.forEach((d,i)=>place[d]=things[i]);
+  let g='<div class="map">';['NW','N','NE','W','C','E','SW','S','SE'].forEach(d=>{g+=d==='C'?`<div class="cell mid">🐯</div>`:`<div class="cell">${place[d]?place[d][0]:''}</div>`});
+  const lab=(d,css)=>`<span class="lab" style="${css}">${t(D[d][0],D[d][1])}</span>`;
+  g+=lab('N','top:0;left:50%;transform:translateX(-50%)');if(lv===1){g+=lab('S','bottom:0;left:50%;transform:translateX(-50%)')+lab('E','right:0;top:50%;transform:translateY(-50%) rotate(90deg)')+lab('W','left:0;top:50%;transform:translateY(-50%) rotate(-90deg)')}g+='</div>';
+  const hint=lv===1?'':`<div class="story">🧭 ${t('উপরে উত্তর, নিচে দক্ষিণ, ডানে পূর্ব, বামে পশ্চিম','Up is North, down is South, right is East, left is West')}</div>`;
+  const target=pick(dirs),th=place[target];
+  if(Math.random()<.5){const o=new Set([target]);while(o.size<4)o.add(pick(lv>=3?dirs:['N','S','E','W','NE','SW']));
+   choice(st,api,{bn:`বাঘুর কোন দিকে ${th[1]}?`,en:`Which side of Baghu is the ${th[2]}?`,visual:g+hint,options:shuffle([...o]),answer:target,render:v=>bi(D[v]),small:'1.3rem',onRight:()=>say(D[target][0],D[target][1])});
+  }else{const o=new Set([th[0]]);dirs.forEach(d=>{if(o.size<4)o.add(place[d][0])});
+   choice(st,api,{bn:`বাঘুর ${D[target][0]} দিকে কী আছে?`,en:`What is to the ${D[target][1]} of Baghu?`,visual:g+hint,options:shuffle([...o]),answer:th[0],render:v=>`<span style="font-size:2.6rem">${v}</span>`})}
+ }},
+shapes:{sec:'lang',ic:'🔺',c:'#29b6f6',bn:'আকার চিনি',en:'Shapes',
+ make(st,lv,api){const col=pick(PAL);
+  if(lv===5){const k=pick(Object.keys(sides).filter(x=>x!=='circle'&&x!=='star'));const ask=pick([['বাহু','sides',0],['কোণ (কোনা)','corners',1]]);const ans=sides[k][ask[2]];
+   choice(st,api,{bn:`${SHAPES[k].bn}-এর কয়টি ${ask[0]}?`,en:`How many ${ask[1]} does a ${SHAPES[k].en.toLowerCase()} have?`,visual:shapeSVG(k,col),options:numOpts(ans,0,10,[ans+1,ans-1,ans+2]),answer:ans});return}
+  if(lv===4&&Math.random()<.6){const ks=Object.keys(SH3),k=pick(ks),opts=shuffle(ks).slice(0,4);if(!opts.includes(k))opts[0]=k;
+   choice(st,api,{bn:'এটি কোন ঘনবস্তু?',en:'What solid shape is this?',visual:`<svg viewBox="0 0 100 100" style="width:150px;height:150px">${SH3[k].svg(col)}</svg><div class="story">${t('যেমন','Like')}: ${SH3[k].ex}</div>`,options:shuffle(opts),answer:k,render:v=>bi([SH3[v].bn,SH3[v].en]),small:'1.15rem',onRight:()=>say(SH3[k].bn,SH3[k].en)});return}
+  const keys=Object.keys(SHAPES).slice(0,[4,8,10,10][lv-1]);const k=pick(keys),others=shuffle(keys.filter(x=>x!==k)).slice(0,3),opts=shuffle([k,...others]);
+  if(Math.random()<.5)choice(st,api,{bn:'এটি কোন আকার?',en:'What shape is this?',visual:shapeSVG(k,col)+`<div class="story">${t('যেমন','Like')}: ${SHAPES[k].ex}</div>`,options:opts,answer:k,render:v=>bi([SHAPES[v].bn,SHAPES[v].en]),small:'1.3rem',onRight:()=>say(SHAPES[k].bn,SHAPES[k].en)});
+  else choice(st,api,{bn:`${SHAPES[k].bn} কোনটি? খুঁজে বের করো!`,en:`Find the ${SHAPES[k].en}!`,visual:`<div class="bignum" style="font-size:2rem">${bi([SHAPES[k].bn,SHAPES[k].en])}</div>`,options:opts,answer:k,render:v=>shapeMini(v,PAL[opts.indexOf(v)+2])});
+ }},
+bnletters:{sec:'lang',ic:'অ',c:'#d81b60',bn:'বর্ণমালা খেলা',en:'Bangla Letters',make:letterGame(BNL,true)},
+abc:{sec:'lang',ic:'🔤',c:'#3949ab',bn:'ABC খেলা',en:'ABC Game',make:letterGame(ENL,false)},
+};
+
+/* ---------- stickers ---------- */
+const STK=[['🐯','রয়েল বেঙ্গল টাইগার','Royal Bengal Tiger'],['🐦','দোয়েল পাখি','Magpie Robin'],['🪷','শাপলা ফুল','Water Lily'],['🐟','ইলিশ মাছ','Hilsa Fish'],['🥭','আম গাছ','Mango'],['⛵','পালতোলা নৌকা','Sail Boat'],['🛺','রিকশা','Rickshaw'],['🌾','ধানক্ষেত','Paddy Field'],['🏏','ক্রিকেট','Cricket'],['🐘','হাতি','Elephant'],['🦚','ময়ূর','Peacock'],['🐊','কুমির','Crocodile'],['🌧️','বর্ষা','Monsoon'],['🪁','ঘুড়ি','Kite'],['🌅','সুন্দরবন','Sundarbans'],['🚂','রেলগাড়ি','Train'],['🦜','টিয়া পাখি','Parrot'],['🌺','জবা ফুল','Hibiscus'],['🍈','কাঁঠাল','Jackfruit'],['🏆','চ্যাম্পিয়ন!','Champion!']];
+function renderStickers(){const got=Math.floor(S.stars/5);$('#starPill2').textContent='⭐ '+n(S.stars);
+  $('#stkHelp').textContent=t(`প্রতি ${n(5)}টি তারায় ১টি নতুন স্টিকার! পরের স্টিকার পেতে আর ${n(5-S.stars%5)}টি তারা লাগবে।`,`Every 5 stars unlock a sticker! ${5-S.stars%5} more stars for the next one.`);
+  $('#stkGrid').innerHTML=STK.map((s,i)=>`<div class="${i<got?'':'lock'}"><b>${i<got?s[0]:'❓'}</b>${i<got?t(s[1],s[2]):'🔒'}</div>`).join('')}
+
+
+/* ---------- engine ---------- */
+let G=null;
+function stopGame(){if(G)clearTimeout(G.timer);hush()}
+const gs=id=>{const s=S.games[id]||(S.games[id]={best:0,level:1,plays:0});if(!s.unlocked)s.unlocked=Math.max(1,s.level||1);return s};
+function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
+function startGame(id,lv){stopGame();const st=gs(id);if(lv)st.level=lv;save();G={id,g:GAMES[id],i:0,total:st.level>=4?10:8,score:0,first:true,res:[],level:st.level};show('game');$('#gLevel').textContent=`${w('level')} ${n(G.level)} · ${t(...LVNAME[G.level-1])}`;nextQ()}
+function renderProg(){$('#prog').innerHTML=Array.from({length:G.total},(_,i)=>`<i class="${i<G.i?(G.res[i]?'d':'x'):i===G.i?'c':''}"></i>`).join('')}
+function nextQ(){if(G.i>=G.total)return finish();G.first=true;G.busy=false;renderProg();const st=$('#stage');st.innerHTML='';
+  const api={ok(){if(G.busy)return;G.busy=true;sfx.ok();cheer();if(G.first)G.score++;G.res[G.i]=G.first;G.timer=setTimeout(()=>{G.i++;nextQ()},1500)},
+             bad(msg){G.first=false;sfx.bad();oops(msg)}};
+  G.g.make(st,G.level,api)}
+function finish(){
+  const sc=G.score,stars=sc>=G.total-1?3:sc>=G.total-3?2:1,st=gs(G.id),before=Math.floor(S.stars/5);
+  S.stars+=stars;st.plays++;st.best=Math.max(st.best,stars);
+  let lvMsg='';if(sc>=G.total-1&&st.level<5){const nl=st.level+1;if(nl>st.unlocked){st.unlocked=nl;lvMsg=t(` নতুন ধাপ ${n(nl)} (${LVNAME[nl-1][0]}) খুলে গেছে! 🔓`,` Level ${nl} (${LVNAME[nl-1][1]}) unlocked! 🔓`)}st.level=nl}else if(sc<=Math.floor(G.total/3)&&st.level>1){st.level--}
+  save();sfx.win();confetti();
+  const nm=PLAYER?' '+PLAYER:'';
+  $('#rTitle').textContent=(stars===3?t('অসাধারণ','Amazing'):stars===2?t('খুব ভালো','Very good'):t('ভালো চেষ্টা','Good try'))+nm+'!';
+  $('#rStars').innerHTML=[1,2,3].map(i=>`<span style="animation-delay:${i*.2}s">${i<=stars?'⭐':'☆'}</span>`).join('');
+  $('#rMsg').textContent=t(`${n(G.total)}টির মধ্যে ${n(sc)}টি প্রথমবারেই ঠিক!`,`${sc} of ${G.total} right on the first try!`)+lvMsg;
+  const after=Math.floor(S.stars/5);
+  $('#rSticker').innerHTML=after>before&&after<=STK.length?`<div class="newstk">${t('নতুন স্টিকার পেয়েছ!','New sticker!')}<b>${STK[after-1][0]}</b>${t(STK[after-1][1],STK[after-1][2])}</div>`:'';
+  say(`${$('#rTitle').textContent} তুমি ${stars}টি তারা পেয়েছ`,`${$('#rTitle').textContent} You got ${stars} stars`);
+  show('result');
+}
+/* level picker */
+function levelSheet(id){const g=GAMES[id],st=gs(id);sfx.tap();
+  $('#sheetBox').innerHTML=`<div style="font-size:54px">${g.ic}</div><h2 style="margin:4px 0">${t(g.bn,g.en)}</h2><div class="muted">${t('কোন ধাপে খেলবে?','Choose a level')}</div><div class="lvgrid">${LVNAME.map((L,i)=>`<button data-lv="${i+1}" class="${st.level===i+1?'cur':''}" ${i+1>st.unlocked?'disabled':''}><span>${t('ধাপ','Level')} ${n(i+1)} · ${t(L[0],L[1])}</span><span>${i+1>st.unlocked?'🔒':['🙂','😊','😎','🔥','🏆'][i]}</span></button>`).join('')}</div><p class="muted" style="font-size:.85rem">${t('একটি ধাপে প্রায় সব ঠিক করলে পরের ধাপ খুলবে।','Get almost all right to unlock the next level.')}</p><button class="smallbtn" id="sheetClose">✖ ${t('বন্ধ','Close')}</button>`;
+  $('#sheet').classList.add('on');$$('#sheetBox [data-lv]').forEach(b=>b.onclick=()=>{$('#sheet').classList.remove('on');startGame(id,+b.dataset.lv)});$('#sheetClose').onclick=()=>$('#sheet').classList.remove('on')}
+/* player picker */
+function playerSheet(first){const list=players();
+  $('#sheetBox').innerHTML=`<svg viewBox="0 0 120 120" style="width:90px">${TIGER}</svg><h2 style="margin:4px 0">${t('তোমার নাম কী?','What is your name?')}</h2><div class="muted">${t('নাম দিলে তোমার তারা আর ধাপ তোমার নামে জমা থাকবে।','Your stars and levels will be saved under your name.')}</div>
+   <input id="pName" maxlength="20" placeholder="${t('নাম লেখো','Type your name')}" value="">
+   <button class="bbtn g" id="pGo" style="width:100%">✅ ${t('শুরু করি','Start')}</button>
+   ${list.length?`<p style="margin:14px 0 6px;font-weight:700">${t('আগের খেলোয়াড়','Saved players')}</p><div class="chiprow" style="justify-content:center">${list.map(p=>`<button data-p="${p}" style="${p===PLAYER?'background:#ffb74d;color:#fff':''}">👤 ${p}</button>`).join('')}</div>`:''}
+   ${first?`<p><button class="smallbtn" id="pSkip">${t('পরে দেব','Later')}</button></p>`:`<p><button class="smallbtn" id="sheetClose">✖ ${t('বন্ধ','Close')}</button></p>`}`;
+  $('#sheet').classList.add('on');setTimeout(()=>$('#pName').focus(),100);
+  $('#pGo').onclick=()=>setPlayer($('#pName').value);$('#pName').onkeydown=e=>{if(e.key==='Enter')setPlayer($('#pName').value)};
+  $$('#sheetBox [data-p]').forEach(b=>b.onclick=()=>setPlayer(b.dataset.p));
+  const c=$('#pSkip')||$('#sheetClose');c.onclick=()=>{localStorage.setItem('lwf-asked','1');$('#sheet').classList.remove('on')}}
+
+/* ---------- parents ---------- */
+function renderParents(){
+  $('#ptable').innerHTML=`<tr><th>${t('খেলা','Game')}</th><th>${t('খেলেছে','Played')}</th><th>${t('সেরা','Best')}</th><th>${w('level')}</th></tr>`+Object.keys(GAMES).map(id=>{const g=GAMES[id],s=gs(id);return `<tr><td>${g.ic} ${t(g.bn,g.en)}</td><td>${n(s.plays)}</td><td>${'⭐'.repeat(s.best)||'–'}</td><td>${n(s.level)} / ${n(s.unlocked)}</td></tr>`}).join('');
+  $('#tips').innerHTML=voiceTipHTML()+t(`<h3>শিশুর সাথে কীভাবে খেলবেন</h3><ul>
+   <li>দিনে <b>১০–১৫ মিনিট</b> যথেষ্ট। প্রতিদিন অল্প অল্প খেলাই সবচেয়ে কাজের।</li>
+   <li>প্রতিটি খেলায় ৫টি ধাপ: সহজ থেকে খুব কঠিন। প্রায় সব ঠিক হলে পরের ধাপ খোলে। খেলার কার্ডে চাপ দিয়ে ধাপ বেছে নেওয়া যায়।</li>
+   <li>ভুল করলে বকবেন না। খেলা নিজেই আবার চেষ্টা করতে দেয়।</li>
+   <li>খেলার পরে বাস্তবে চর্চা করুন: বাজারে টাকা গুনতে দিন, ঘড়ি দেখে সময় বলতে বলুন, স্কেল দিয়ে খাতা মাপতে দিন।</li>
+   <li>প্রতিটি শিশু নিজের নামে খেলতে পারে। উপরে 👤 বোতাম চেপে নাম বদলান।</li></ul>`,
+   `<h3>How to play with your child</h3><ul>
+   <li><b>10–15 minutes a day</b> is enough. A little every day works best.</li>
+   <li>Every game has 5 levels, from easy to champion. Almost all right unlocks the next one. Tap a game card to pick a level.</li>
+   <li>Don't scold mistakes. The game lets them retry.</li>
+   <li>Practise in real life: count taka at the shop, read the wall clock, measure a notebook with a ruler.</li>
+   <li>Each child can play under their own name. Tap 👤 at the top to switch.</li></ul>`);
+  const rb=$('#resetBtn');rb.textContent=t('🗑️ এই খেলোয়াড়ের অগ্রগতি মুছুন','🗑️ Reset this player\'s progress');rb.dataset.arm='';
+  $('#unlockBtn').textContent=t('🔓 সব ধাপ খুলে দিন','🔓 Unlock all levels');
+}
+function voiceTipHTML(){if(!('speechSynthesis' in window))return '';if(hasBnVoice())return '';return `<div class="voicetip">🗣️ ${t('আপনার ফোনে বাংলা কণ্ঠ (ভয়েস) নেই, তাই প্রশ্ন ইংরেজিতে পড়ে শোনাচ্ছে। পরিষ্কার বাংলা উচ্চারণের জন্য: <b>Settings → Accessibility/General → Text-to-speech → Google → Install voice data → বাংলা (Bangladesh)</b> ইনস্টল করুন।','No Bangla voice on this phone, so questions are read in English. For clear Bangla: <b>Settings → Accessibility/General → Text-to-speech → Google → Install voice data → Bengali (Bangladesh)</b>.')}</div>`}
+$('#resetBtn').onclick=e=>{const b=e.currentTarget;if(!b.dataset.arm){b.dataset.arm='1';b.textContent=t('নিশ্চিত? আবার চাপুন','Sure? Tap again');return}S.stars=0;S.games={};save();renderParents();renderHome()};
+$('#unlockBtn').onclick=()=>{Object.keys(GAMES).forEach(id=>gs(id).unlocked=5);save();sfx.win();buddy(t('সব ধাপ খোলা!','All levels open!'),'ok');renderParents()};
+
+/* ---------- home ---------- */
+function renderHome(){
+  document.documentElement.lang=S.lang;
+  $('#heroT').textContent=PLAYER?t(`হ্যালো ${PLAYER}!`,`Hello ${PLAYER}!`):w('hero');$('#heroP').textContent=w('heroP');
+  $$('[data-t]').forEach(e=>e.textContent=w(e.dataset.t));
+  $('#starPill').textContent='⭐ '+n(S.stars);$('#playerName').textContent=PLAYER||'';
+  $$('.lang button').forEach(b=>b.classList.toggle('on',b.dataset.l===S.lang));
+  $('#sndBtn').classList.toggle('off',!S.sound);$('#vocBtn').classList.toggle('off',!S.voice);
+  $('#againBtn').textContent=w('again');$('#homeBtn').textContent=w('home');
+  $('#voiceTip').innerHTML=voiceTipHTML();
+  const secs=[['num','secNum'],['life','secLife'],['lang','secLang']];
+  $('#menu').innerHTML=secs.map(([s,k])=>`<h2 class="sec">${w(k)}</h2><div class="grid">${Object.entries(GAMES).filter(([,g])=>g.sec===s).map(([id,g])=>{const st=gs(id);return `<button class="card" style="--c:${g.c}" data-g="${id}"><span class="lv">${w('level')} ${n(st.level)}</span><span class="ic">${g.ic}</span><span class="nm">${t(g.bn,g.en)}</span><span class="st">${'⭐'.repeat(st.best)}${'☆'.repeat(3-st.best)}</span></button>`}).join('')}</div>`).join('');
+  $$('.card[data-g]').forEach(c=>c.onclick=()=>levelSheet(c.dataset.g));
+}
+$$('.lang button').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();renderHome()});
+$('#sndBtn').onclick=()=>{S.sound=!S.sound;save();renderHome();sfx.tap()};
+$('#vocBtn').onclick=()=>{S.voice=!S.voice;save();renderHome();say('কথা চালু','Voice on')};
+$('#playerBtn').onclick=()=>playerSheet(false);
+$('#qRandom').onclick=()=>{const id=pick(Object.keys(GAMES));startGame(id)};
+$('#qStickers').onclick=()=>{renderStickers();show('stickers')};
+$('#qParents').onclick=()=>{renderParents();show('parents')};
+$('#qAbout').onclick=()=>{renderAbout();show('about');say('আয়াতাস্টিকে তোমাকে স্বাগতম!','Welcome to Ayatastic!')};
+function renderAbout(){$('#aboutBox').innerHTML=t(`
+ <div class="abhero"><img src="images/ayatastic.jpg" alt=""><div><h2>আয়াতাস্টিক! বাঘুর সাথে</h2><p>শিখি · হাসি · এগিয়ে যাই! এখানে বাঘু নিজেই মাস্টার, আর পড়া মানেই খেলা!</p></div></div>
+ <div class="abcard m"><h3>🎯 আমাদের লক্ষ্য (মিশন)</h3><p>বাংলাদেশের প্রতিটি শিশু যেন খেলতে খেলতে, হাসতে হাসতে শিখতে পারে: গুনতে, যোগ-বিয়োগ করতে, টাকার হিসাব করতে, সময় দেখতে, আর নিজের দেশ ও পৃথিবীকে চিনতে। বিনা খরচে, ইন্টারনেট ছাড়াই, বাংলা আর ইংরেজি দুই ভাষায়।</p></div>
+ <div class="abcard v"><h3>🌈 আমাদের স্বপ্ন (ভিশন)</h3><p>প্রতিটি ঘরে একটি আনন্দের পাঠশালা, যেখানে ভুল করলে কেউ বকে না, বরং বলে "আবার চেষ্টা করো বন্ধু!" আমরা চাই প্রতিটি শিশু বড় হোক আত্মবিশ্বাসী, কৌতূহলী আর দেশকে ভালোবেসে।</p></div>
+ <div class="abcard b"><h3>💡 আমরা যা বিশ্বাস করি</h3><ul><li>শেখা মানেই আনন্দ।</li><li>ভুল মানে শেখার আরেকটা সুযোগ।</li><li>দিনে ১০–১৫ মিনিটই যথেষ্ট, মোবাইলে আসক্তি নয়।</li><li>বাস্তব জীবনের সাথে মিলিয়ে শেখা: দোকান, ঘড়ি, স্কেল।</li></ul></div>
+ <div class="abcard d"><h3>👨‍💻 নির্মাতার কথা</h3><p>এই অ্যাপটি বানিয়েছেন <b>Istiak Ahmed Bappi</b>। তিনি চান আমাদের শিশুরা মোবাইলে শুধু কার্টুন না দেখে, খেলার ছলে কিছু শিখুক। আয়াতাস্টিকের প্রতিটি খেলা ক্লাস ১-এর বইয়ের সাথে মিলিয়ে বানানো।</p><p>কোনো পরামর্শ থাকলে লিখুন: <a href="mailto:istiakbappi@gmail.com">istiakbappi@gmail.com</a></p></div>`,`
+ <div class="abhero"><img src="images/ayatastic.jpg" alt=""><div><h2>Ayatastic! with Baghu</h2><p>Learn · Laugh · Level Up! Baghu the tiger is the teacher, and every lesson is a game!</p></div></div>
+ <div class="abcard m"><h3>🎯 Our mission</h3><p>Every child in Bangladesh should be able to learn while playing and laughing: counting, adding and taking away, handling money, telling the time, and knowing their country and the world. Free, without internet, in Bangla and English.</p></div>
+ <div class="abcard v"><h3>🌈 Our vision</h3><p>A happy little school in every home, where nobody scolds a mistake but says "Try again, friend!" We want every child to grow up confident, curious and loving their country.</p></div>
+ <div class="abcard b"><h3>💡 What we believe</h3><ul><li>Learning should be fun.</li><li>A mistake is another chance to learn.</li><li>10–15 minutes a day is enough. No screen addiction.</li><li>Learn with real life: the shop, the clock, the ruler.</li></ul></div>
+ <div class="abcard d"><h3>👨‍💻 About the maker</h3><p>This app was made by <b>Istiak Ahmed Bappi</b>, who wants our children to learn something through play instead of only watching cartoons on the phone. Every game follows the Class 1 textbook.</p><p>Ideas or feedback: <a href="mailto:istiakbappi@gmail.com">istiakbappi@gmail.com</a></p></div>`)}
+$$('[data-home]').forEach(b=>b.onclick=()=>{renderHome();show('home')});
+$('#backBtn').onclick=()=>{stopGame();renderHome();show('home')};
+$('#homeBtn').onclick=()=>{renderHome();show('home')};
+$('#againBtn').onclick=()=>startGame(G.id);
+$('#sheet').onclick=e=>{if(e.target.id==='sheet')$('#sheet').classList.remove('on')};
+renderHome();
+if('speechSynthesis' in window)speechSynthesis.addEventListener&&speechSynthesis.addEventListener('voiceschanged',()=>{$('#voiceTip').innerHTML=voiceTipHTML()});
+if(!PLAYER&&!localStorage.getItem('lwf-asked'))setTimeout(()=>playerSheet(true),400);
+if('serviceWorker' in navigator&&location.protocol.startsWith('http'))navigator.serviceWorker.register('sw.js').catch(()=>{});
+
+</script>
+</body>
+</html>

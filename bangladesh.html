@@ -1,0 +1,205 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#006a4e">
+<title>আমার বাংলাদেশ · My Bangladesh</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.bdmap{background:#e0f2f1;border-radius:var(--r);box-shadow:var(--sh);position:relative}
+.bdmap svg{width:100%;height:auto;display:block;max-height:70vh}
+.pin{cursor:pointer}
+.pin circle{transition:r .15s}
+.pin.on circle.p{fill:#e53935}
+.pin text{font-size:11px;font-weight:700;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}
+.daycard{display:flex;gap:10px;align-items:center;text-align:left;background:#fff;border-radius:16px;box-shadow:var(--sh);padding:10px;width:100%}
+.daycard .dt{flex:none;width:64px;height:64px;border-radius:14px;background:#006a4e;color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-weight:800;line-height:1.1}
+.daycard .dt b{font-size:1.5rem}
+.daycard .dt small{font-size:.75rem}
+.daycard.today{outline:3px solid #e53935}
+.symgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="tabs"></div>
+  <section class="pane" id="pane-sym"><div class="symgrid" id="symGrid"></div></section>
+  <section class="pane" id="pane-war"><p class="muted" id="warIntro"></p><div class="timeline" id="tl"></div></section>
+  <section class="pane" id="pane-days"><p class="muted" id="daysIntro"></p><div id="dayList" style="display:grid;gap:10px"></div></section>
+  <section class="pane" id="pane-places">
+    <div class="bdmap"><svg id="bd" viewBox="0 0 400 500"></svg></div>
+    <p class="muted" id="placeHelp"></p>
+    <div id="placeInfo"></div>
+    <div class="cards" id="placeCards" style="margin-top:12px"></div>
+  </section>
+  <section class="pane" id="pane-people"><p class="muted" id="peopleIntro"></p><div class="cards" id="peopleCards"></div></section>
+  <section class="pane" id="pane-quiz"><div id="quiz"></div></section>
+</div>
+<div class="modal" id="modal"><div class="sheet" id="sheet"></div></div>
+
+<script src="data/world.js"></script>
+<script src="lib.js"></script>
+<script>
+/* ---------- content ---------- */
+const SYM=[
+ ['sym-flag','🇧🇩','জাতীয় পতাকা','National flag','সবুজের মাঝে লাল বৃত্ত। সবুজ মানে সবুজ প্রকৃতি, লাল মানে মুক্তিযুদ্ধে শহীদদের রক্ত।','A red circle on green. Green is our nature, red is the blood of the martyrs.'],
+ ['sym-emblem','🏵️','জাতীয় প্রতীক','National emblem','পানিতে ভাসমান শাপলা, দুই পাশে ধানের শীষ, উপরে পাটপাতা ও চারটি তারা।','A water lily floating on water, rice sheaves on both sides, jute leaves and four stars on top.'],
+ ['','🎵','জাতীয় সংগীত','National anthem','"আমার সোনার বাংলা, আমি তোমায় ভালোবাসি" লিখেছেন রবীন্দ্রনাথ ঠাকুর।','"Amar Shonar Bangla" (My Golden Bengal), written by Rabindranath Tagore.'],
+ ['sym-shapla','🪷','জাতীয় ফুল: শাপলা','National flower: Water lily','বর্ষায় পুকুর-বিলে সাদা শাপলা ফোটে।','White water lilies bloom in ponds in the rainy season.'],
+ ['sym-jackfruit','🍈','জাতীয় ফল: কাঁঠাল','National fruit: Jackfruit','পৃথিবীর সবচেয়ে বড় ফলগুলোর একটি।','One of the biggest fruits in the world.'],
+ ['sym-tiger','🐯','জাতীয় পশু: রয়েল বেঙ্গল টাইগার','National animal: Royal Bengal tiger','সুন্দরবনে থাকে। খুব শক্তিশালী আর সাঁতার কাটতে পারে।','Lives in the Sundarbans. Very strong and a good swimmer.'],
+ ['sym-doel','🐦','জাতীয় পাখি: দোয়েল','National bird: Magpie robin','সাদা-কালো ছোট পাখি, মিষ্টি সুরে গান গায়।','A small black-and-white bird that sings sweetly.'],
+ ['sym-hilsa','🐟','জাতীয় মাছ: ইলিশ','National fish: Hilsa','পদ্মা-মেঘনার ইলিশ খুব সুস্বাদু।','Hilsa from the Padma and Meghna rivers is very tasty.'],
+ ['sym-mango','🥭','জাতীয় বৃক্ষ: আম গাছ','National tree: Mango tree','গ্রীষ্মে মিষ্টি আম দেয়।','Gives sweet mangoes in summer.'],
+ ['sym-kabaddi','🤼','জাতীয় খেলা: কাবাডি (হা-ডু-ডু)','National game: Kabaddi','দম ধরে "কাবাডি কাবাডি" বলে প্রতিপক্ষকে ছুঁয়ে আসতে হয়।','Hold your breath, say "kabaddi" and tag the other team.'],
+ ['p-nazrul','✍️','জাতীয় কবি: কাজী নজরুল ইসলাম','National poet: Kazi Nazrul Islam','তাঁকে "বিদ্রোহী কবি" বলা হয়।','He is called the "Rebel Poet".'],
+ ['','🗺️','দেশের তথ্য','Country facts','রাজধানী ঢাকা, ভাষা বাংলা, মুদ্রা টাকা। ৮টি বিভাগ ও ৬৪টি জেলা।','Capital Dhaka, language Bangla, currency Taka. 8 divisions and 64 districts.'],
+];
+const WAR=[
+ ['১৯৪৭','1947','','দেশভাগ','Partition','ব্রিটিশরা চলে গেলে পাকিস্তান তৈরি হয়। আমাদের দেশের নাম হয় পূর্ব পাকিস্তান।','When the British left, Pakistan was created. Our land was called East Pakistan.'],
+ ['১৯৫২','1952','bd-minar','ভাষা আন্দোলন','Language Movement','২১ ফেব্রুয়ারি মাতৃভাষা বাংলার জন্য সালাম, বরকত, রফিক, জব্বার, শফিউরসহ অনেকে প্রাণ দেন।','On 21 February, Salam, Barkat, Rafiq, Jabbar, Shafiur and others gave their lives for our mother tongue, Bangla.'],
+ ['১৯৬৬','1966','bd-sixpoint','ছয় দফা','Six-Point Movement','পূর্ব পাকিস্তানের অধিকারের জন্য ছয় দফা দাবি তোলা হয়।','Six demands were made for the rights of East Pakistan.'],
+ ['১৯৬৯','1969','','গণঅভ্যুত্থান','Mass Uprising','ছাত্র-জনতা একসাথে আন্দোলন করে।','Students and people rose up together.'],
+ ['১৯৭০','1970','','নির্বাচন','Election','নির্বাচনে আওয়ামী লীগ সংখ্যাগরিষ্ঠ আসনে জয়ী হয়, কিন্তু ক্ষমতা দেওয়া হয়নি।','The Awami League won a majority in the election, but power was not handed over.'],
+ ['৭ মার্চ ১৯৭১','7 March 1971','bd-mar7','৭ই মার্চের ভাষণ','7 March speech','রেসকোর্স ময়দানে শেখ মুজিবুর রহমানের ঐতিহাসিক ভাষণ। ইউনেস্কো একে বিশ্বের প্রামাণ্য ঐতিহ্যে রেখেছে।','Sheikh Mujibur Rahman\'s historic speech at the Racecourse ground. UNESCO lists it as world documentary heritage.'],
+ ['২৫ মার্চ ১৯৭১','25 March 1971','','কালরাত ও গণহত্যা','The black night','পাকিস্তানি সেনারা ঢাকায় নিরীহ মানুষের উপর হামলা চালায় (অপারেশন সার্চলাইট)।','The Pakistani army attacked innocent people in Dhaka (Operation Searchlight).'],
+ ['২৬ মার্চ ১৯৭১','26 March 1971','bd-smriti','স্বাধীনতা ঘোষণা','Declaration of independence','বাংলাদেশের স্বাধীনতা ঘোষণা করা হয়। ২৭ মার্চ চট্টগ্রামের কালুরঘাট বেতার থেকে মেজর জিয়াউর রহমান স্বাধীনতার ঘোষণা পাঠ করেন।','Bangladesh\'s independence was declared. On 27 March Major Ziaur Rahman read the declaration on radio from Kalurghat, Chattogram.'],
+ ['১৭ এপ্রিল ১৯৭১','17 April 1971','bd-mujibnagar','মুজিবনগর সরকার','Mujibnagar Government','মেহেরপুরে প্রথম সরকার শপথ নেয়। প্রধানমন্ত্রী তাজউদ্দীন আহমদ, প্রধান সেনাপতি এম এ জি ওসমানী।','The first government took oath in Meherpur. Tajuddin Ahmad was Prime Minister and M. A. G. Osmani led the forces.'],
+ ['১৯৭১ (৯ মাস)','1971 (9 months)','bd-war1971','মুক্তিযুদ্ধ','Liberation War','দেশকে ১১টি সেক্টরে ভাগ করে মুক্তিযোদ্ধারা বীরের মতো যুদ্ধ করেন। লাখো মানুষ শহীদ হন।','Freedom fighters fought bravely in 11 sectors. Millions of people were killed.'],
+ ['১৪ ডিসেম্বর ১৯৭১','14 December 1971','bd-intellectual','বুদ্ধিজীবী হত্যা','Killing of intellectuals','বিজয়ের ঠিক আগে দেশের শিক্ষক, ডাক্তার, লেখকদের হত্যা করা হয়।','Just before victory, teachers, doctors and writers were killed.'],
+ ['১৬ ডিসেম্বর ১৯৭১','16 December 1971','bd-surrender','বিজয়!','Victory!','ঢাকার রেসকোর্স ময়দানে (সোহরাওয়ার্দী উদ্যান) পাকিস্তানি সেনারা আত্মসমর্পণ করে। বাংলাদেশ স্বাধীন হয়!','The Pakistani army surrendered at the Racecourse ground (Suhrawardy Udyan) in Dhaka. Bangladesh became free!'],
+];
+const DAYS=[
+ [2,21,'🌺','শহীদ দিবস ও আন্তর্জাতিক মাতৃভাষা দিবস','Language Martyrs\' Day & International Mother Language Day','১৯৫২ সালের ভাষা শহীদদের স্মরণ। খালি পায়ে শহীদ মিনারে ফুল দেওয়া হয়। সারা বিশ্ব এই দিন পালন করে।','Remembers the language martyrs of 1952. People walk barefoot to the Shaheed Minar with flowers. The whole world marks this day.'],
+ [3,25,'🕯️','গণহত্যা দিবস','Genocide Remembrance Day','১৯৭১ সালের ২৫ মার্চ কালরাতে নিহতদের স্মরণ।','Remembers the people killed on the black night of 25 March 1971.'],
+ [3,26,'🇧🇩','স্বাধীনতা ও জাতীয় দিবস','Independence Day','১৯৭১ সালে এই দিনে স্বাধীনতা ঘোষণা করা হয়।','Independence was declared on this day in 1971.'],
+ [4,14,'🎉','পহেলা বৈশাখ (বাংলা নববর্ষ)','Pohela Boishakh (Bangla New Year)','বাংলা বছরের প্রথম দিন। মেলা, পান্তা-ইলিশ আর নতুন জামা!','The first day of the Bangla year. Fairs, panta-ilish and new clothes!'],
+ [5,1,'🛠️','মে দিবস','May Day','শ্রমিকদের অধিকারের দিন।','A day for workers\' rights.'],
+ [6,5,'🌳','বিশ্ব পরিবেশ দিবস','World Environment Day','গাছ লাগাও, পরিবেশ বাঁচাও।','Plant trees, save the environment.'],
+ [11,4,'📜','সংবিধান দিবস','Constitution Day','১৯৭২ সালে বাংলাদেশের সংবিধান গৃহীত হয়।','The Constitution of Bangladesh was adopted in 1972.'],
+ [11,7,'✊','জাতীয় বিপ্লব ও সংহতি দিবস','National Revolution and Solidarity Day','১৯৭৫ সালের ৭ নভেম্বর সিপাহী ও জনতা একসাথে বিপ্লব ঘটায়। এই দিনে জিয়াউর রহমান মুক্ত হন।','On 7 November 1975 soldiers and people rose together. Ziaur Rahman was freed on this day.'],
+ [12,9,'👩‍🏫','বেগম রোকেয়া দিবস','Begum Rokeya Day','নারীশিক্ষার অগ্রদূত বেগম রোকেয়ার জন্ম ও মৃত্যুদিন।','Birth and death anniversary of Begum Rokeya, pioneer of girls\' education.'],
+ [12,14,'🖋️','শহীদ বুদ্ধিজীবী দিবস','Martyred Intellectuals Day','১৯৭১ সালে নিহত বুদ্ধিজীবীদের স্মরণ।','Remembers the intellectuals killed in 1971.'],
+ [12,16,'🏆','বিজয় দিবস','Victory Day','১৯৭১ সালে এই দিনে আমরা যুদ্ধে জয়ী হই।','On this day in 1971 we won the war.'],
+];
+const MON=[['জানুয়ারি','January'],['ফেব্রুয়ারি','February'],['মার্চ','March'],['এপ্রিল','April'],['মে','May'],['জুন','June'],['জুলাই','July'],['আগস্ট','August'],['সেপ্টেম্বর','September'],['অক্টোবর','October'],['নভেম্বর','November'],['ডিসেম্বর','December']];
+const PLACES={
+ sundarbans:['সুন্দরবন','Sundarbans','খুলনা','Khulna','পৃথিবীর সবচেয়ে বড় ম্যানগ্রোভ বন। রয়েল বেঙ্গল টাইগার আর হরিণ থাকে। ইউনেস্কো বিশ্ব ঐতিহ্য।','The largest mangrove forest in the world. Home of tigers and deer. UNESCO World Heritage.'],
+ coxsbazar:['কক্সবাজার সমুদ্রসৈকত','Cox\'s Bazar beach','চট্টগ্রাম','Chattogram','পৃথিবীর দীর্ঘতম প্রাকৃতিক সমুদ্রসৈকত, প্রায় ১২০ কিলোমিটার।','The longest natural sea beach in the world, about 120 km.'],
+ stmartin:['সেন্টমার্টিন দ্বীপ','St. Martin\'s Island','চট্টগ্রাম','Chattogram','বাংলাদেশের একমাত্র প্রবাল দ্বীপ। স্থানীয় নাম নারিকেল জিঞ্জিরা।','The only coral island of Bangladesh, also called Narikel Jinjira.'],
+ paharpur:['পাহাড়পুর বৌদ্ধবিহার','Paharpur Buddhist Vihara','নওগাঁ','Naogaon','১২০০ বছরেরও পুরনো বিশাল বৌদ্ধ বিহার (সোমপুর মহাবিহার)। ইউনেস্কো বিশ্ব ঐতিহ্য।','A huge Buddhist monastery over 1,200 years old (Somapura Mahavihara). UNESCO World Heritage.'],
+ shatgombuj:['ষাট গম্বুজ মসজিদ','Sixty Dome Mosque','বাগেরহাট','Bagerhat','খান জাহান আলী ৬০০ বছর আগে বানিয়েছেন। মজার কথা: গম্বুজ আসলে ৭৭টি! ইউনেস্কো বিশ্ব ঐতিহ্য।','Built by Khan Jahan Ali 600 years ago. Fun fact: it really has 77 domes! UNESCO World Heritage.'],
+ ahsan:['আহসান মঞ্জিল','Ahsan Manzil','পুরান ঢাকা','Old Dhaka','বুড়িগঙ্গার তীরে ঢাকার নবাবদের গোলাপি প্রাসাদ, এখন জাদুঘর।','The pink palace of the Nawabs of Dhaka on the Buriganga river, now a museum.'],
+ lalbagh:['লালবাগ কেল্লা','Lalbagh Fort','পুরান ঢাকা','Old Dhaka','মুঘল আমলের অসমাপ্ত দুর্গ, ১৬৭৮ সালে কাজ শুরু হয়।','An unfinished Mughal fort, started in 1678.'],
+ smriti:['জাতীয় স্মৃতিসৌধ','National Martyrs\' Memorial','সাভার','Savar','মুক্তিযুদ্ধের শহীদদের স্মরণে। সাতটি ত্রিভুজ স্বাধীনতা আন্দোলনের সাতটি ধাপ বোঝায়।','For the martyrs of the Liberation War. Its seven triangles stand for seven stages of the freedom struggle.'],
+ minar:['কেন্দ্রীয় শহীদ মিনার','Central Shaheed Minar','ঢাকা','Dhaka','১৯৫২ সালের ভাষা শহীদদের স্মৃতিস্তম্ভ।','The monument to the language martyrs of 1952.'],
+ sreemangal:['শ্রীমঙ্গল','Sreemangal','মৌলভীবাজার','Moulvibazar','"চায়ের রাজধানী"। চারিদিকে সবুজ চা-বাগান।','The "tea capital", with green tea gardens all around.'],
+ ratargul:['রাতারগুল জলাবন','Ratargul Swamp Forest','সিলেট','Sylhet','বর্ষায় গাছের অর্ধেক পানিতে ডুবে থাকে, নৌকায় ঘুরতে হয়।','In the rainy season the trees stand half under water, so you visit by boat.'],
+ kuakata:['কুয়াকাটা','Kuakata','পটুয়াখালী','Patuakhali','"সাগরকন্যা"। একই সৈকত থেকে সূর্যোদয় ও সূর্যাস্ত দুটোই দেখা যায়।','"Daughter of the sea". You can see both sunrise and sunset from the same beach.'],
+ padma:['পদ্মা সেতু','Padma Bridge','মুন্সিগঞ্জ-শরীয়তপুর','Munshiganj-Shariatpur','বাংলাদেশের দীর্ঘতম সেতু, ৬.১৫ কিলোমিটার। ২০২২ সালে চালু হয়।','The longest bridge in Bangladesh, 6.15 km, opened in 2022.'],
+ jaflong:['জাফলং','Jaflong','সিলেট','Sylhet','পাহাড়, ঝরনা আর পিয়াইন নদীর স্বচ্ছ পানি ও পাথর।','Hills, waterfalls and the clear water and stones of the Piyain river.'],
+ mahasthan:['মহাস্থানগড়','Mahasthangarh','বগুড়া','Bogura','বাংলাদেশের সবচেয়ে প্রাচীন নগরী পুণ্ড্রনগরের ধ্বংসাবশেষ।','Ruins of Pundranagara, the oldest city in Bangladesh.'],
+ kaptai:['কাপ্তাই হ্রদ','Kaptai Lake','রাঙামাটি','Rangamati','দেশের সবচেয়ে বড় কৃত্রিম হ্রদ। ঝুলন্ত সেতু আছে।','The biggest man-made lake in the country, with a hanging bridge.'],
+};
+const DIV={dhaka:['ঢাকা','Dhaka'],d_ctg:['চট্টগ্রাম','Chattogram'],d_raj:['রাজশাহী','Rajshahi'],d_khu:['খুলনা','Khulna'],d_bar:['বরিশাল','Barishal'],d_syl:['সিলেট','Sylhet'],d_rang:['রংপুর','Rangpur'],d_mym:['ময়মনসিংহ','Mymensingh']};
+const PEOPLE=[
+ ['zia','জিয়াউর রহমান','Ziaur Rahman','১৯৩৬–১৯৮১','মুক্তিযুদ্ধে সেক্টর কমান্ডার ও জেড ফোর্সের অধিনায়ক। কালুরঘাট বেতার থেকে স্বাধীনতার ঘোষণা পাঠ করেন। পরে দেশের রাষ্ট্রপতি হন।','Sector commander and leader of Z Force in 1971. Read the declaration of independence on Kalurghat radio. Later became President.'],
+ ['khaleda','বেগম খালেদা জিয়া','Begum Khaleda Zia','১৯৪৫–২০২৫','বাংলাদেশের প্রথম নারী প্রধানমন্ত্রী (১৯৯১)। তিনবার প্রধানমন্ত্রী হন। "আপসহীন নেত্রী" নামে পরিচিত। ২০২৫ সালের ৩০ ডিসেম্বর মারা যান।','The first woman Prime Minister of Bangladesh (1991). She was Prime Minister three times, known as the "uncompromising leader". She died on 30 December 2025.'],
+ ['tarique','তারেক রহমান','Tarique Rahman','জন্ম ১৯৬৫','বাংলাদেশের বর্তমান প্রধানমন্ত্রী। ২০২৬ সালের ১৭ ফেব্রুয়ারি শপথ নেন। জিয়াউর রহমান ও খালেদা জিয়ার বড় ছেলে।','The current Prime Minister of Bangladesh. He took oath on 17 February 2026. He is the elder son of Ziaur Rahman and Khaleda Zia.'],
+ ['fakhrul','মির্জা ফখরুল ইসলাম আলমগীর','Mirza Fakhrul Islam Alamgir','জন্ম ১৯৪৮','বাংলাদেশের বর্তমান রাষ্ট্রপতি (২৩তম)। ২০২৬ সালের আগস্টে রাষ্ট্রপতি নির্বাচিত হন।','The current President of Bangladesh (the 23rd). He was elected President in August 2026.'],
+ ['bhashani','মওলানা আবদুল হামিদ খান ভাসানী','Maulana Bhashani','১৮৮০–১৯৭৬','কৃষক ও গরিব মানুষের নেতা, "মজলুম জননেতা" নামে পরিচিত।','A leader of farmers and poor people, called the "leader of the oppressed".'],
+ ['nazrul','কাজী নজরুল ইসলাম','Kazi Nazrul Islam','১৮৯৯–১৯৭৬','বাংলাদেশের জাতীয় কবি, "বিদ্রোহী কবি"। শিশুদের জন্য অনেক কবিতা লিখেছেন: "ভোর হলো দোর খোলো"।','National poet of Bangladesh, the "Rebel Poet". Wrote many poems for children.'],
+ ['osmani','এম এ জি ওসমানী','M. A. G. Osmani','১৯১৮–১৯৮৪','মুক্তিযুদ্ধে বাংলাদেশ বাহিনীর প্রধান সেনাপতি।','Commander-in-chief of the Bangladesh forces in the Liberation War.'],
+ ['fazlulhuq','শেরে বাংলা এ কে ফজলুল হক','Sher-e-Bangla A. K. Fazlul Huq','১৮৭৩–১৯৬২','অবিভক্ত বাংলার প্রথম প্রধানমন্ত্রী। কৃষকদের বন্ধু।','First Prime Minister of undivided Bengal and a friend of farmers.'],
+ ['mujib','শেখ মুজিবুর রহমান','Sheikh Mujibur Rahman','১৯২০–১৯৭৫','স্বাধীনতা আন্দোলনের প্রধান নেতা। ছয় দফা আন্দোলন করেন এবং ৭ই মার্চের ঐতিহাসিক ভাষণ দেন। মুজিবনগর সরকারের রাষ্ট্রপতি; পরে দেশের প্রধানমন্ত্রী ও রাষ্ট্রপতি হন।','Main leader of the independence movement. Led the Six-Point movement and gave the historic 7 March speech. President of the Mujibnagar government, later Prime Minister and President.'],
+ ['tajuddin','তাজউদ্দীন আহমদ','Tajuddin Ahmad','১৯২৫–১৯৭৫','বাংলাদেশের প্রথম প্রধানমন্ত্রী। মুক্তিযুদ্ধের সময় সরকার পরিচালনা করেন।','The first Prime Minister of Bangladesh. He ran the government during the Liberation War.'],
+ ['tagore','রবীন্দ্রনাথ ঠাকুর','Rabindranath Tagore','১৮৬১–১৯৪১','বাংলাদেশের জাতীয় সংগীত "আমার সোনার বাংলা" লিখেছেন। ১৯১৩ সালে প্রথম এশীয় হিসেবে নোবেল পুরস্কার পান।','Wrote our national anthem "Amar Shonar Bangla". First Asian to win the Nobel Prize (1913).'],
+ ['rokeya','বেগম রোকেয়া','Begum Rokeya','১৮৮০–১৯৩২','নারীশিক্ষার অগ্রদূত। মেয়েদের জন্য স্কুল প্রতিষ্ঠা করেন। "সুলতানার স্বপ্ন" লিখেছেন।','Pioneer of girls\' education. Opened a school for girls and wrote "Sultana\'s Dream".'],
+ ['jasimuddin','জসীমউদ্‌দীন','Jasimuddin','১৯০৩–১৯৭৬','"পল্লীকবি"। গ্রামের জীবন নিয়ে লিখেছেন "নকশী কাঁথার মাঠ"।','The "Rural Poet". Wrote "Nakshi Kanthar Math" about village life.'],
+ ['sufia','সুফিয়া কামাল','Sufia Kamal','১৯১১–১৯৯৯','কবি ও নারী অধিকার আন্দোলনের নেত্রী।','Poet and leader for women\'s rights.'],
+ ['jcbose','জগদীশচন্দ্র বসু','Jagadish Chandra Bose','১৮৫৮–১৯৩৭','বিজ্ঞানী। প্রমাণ করেন গাছেরও প্রাণ আছে, রেডিও তরঙ্গ নিয়ে গবেষণা করেন। জন্ম ময়মনসিংহে।','Scientist who showed that plants respond like living beings, and worked on radio waves. Born in Mymensingh.'],
+ ['zainul','শিল্পাচার্য জয়নুল আবেদিন','Zainul Abedin','১৯১৪–১৯৭৬','বিখ্যাত চিত্রশিল্পী। ১৯৪৩ সালের দুর্ভিক্ষের ছবি এঁকেছেন।','Famous painter. Drew pictures of the 1943 famine.'],
+ ['yunus','ড. মুহাম্মদ ইউনূস','Dr. Muhammad Yunus','জন্ম ১৯৪০','গ্রামীণ ব্যাংক প্রতিষ্ঠা করে গরিব মানুষকে ক্ষুদ্রঋণ দেন। ২০০৬ সালে নোবেল শান্তি পুরস্কার পান।','Founded Grameen Bank to give small loans to poor people. Won the Nobel Peace Prize in 2006.'],
+ ['matiur','বীরশ্রেষ্ঠ মতিউর রহমান','Bir Sreshtho Matiur Rahman','১৯৪১–১৯৭১','সাত বীরশ্রেষ্ঠের একজন, বিমান বাহিনীর ফ্লাইট লেফটেন্যান্ট। সাতজন হলেন: মতিউর রহমান, হামিদুর রহমান, মোস্তফা কামাল, রুহুল আমিন, মুন্সী আব্দুর রউফ, নূর মোহাম্মদ শেখ, মহিউদ্দিন জাহাঙ্গীর।','One of the seven Bir Sreshtho (highest gallantry award), a Flight Lieutenant. The seven are Matiur Rahman, Hamidur Rahman, Mostafa Kamal, Ruhul Amin, Munshi Abdur Rouf, Nur Mohammad Sheikh and Mohiuddin Jahangir.'],
+ ['ruhul','বীরশ্রেষ্ঠ মোহাম্মদ রুহুল আমিন','Bir Sreshtho Ruhul Amin','১৯৩৫–১৯৭১','নৌবাহিনীর বীর যোদ্ধা, যুদ্ধজাহাজ "পলাশ"-এ লড়াই করে শহীদ হন।','A naval hero who died fighting on the warship "Palash".']
+];
+
+/* which photos exist */
+const PHOTO_OK={};function probe(k){const i=new Image();i.onload=()=>PHOTO_OK[k]=true;i.src=`images/photos/${k}.jpg`}
+
+/* ---------- render ---------- */
+const photo=(k,h=120)=>k?`<img src="images/photos/${k}.jpg" loading="lazy" alt="" style="height:${h}px" onerror="this.style.display='none'">`:'';
+function sheet(html,bn,en){$('#sheet').innerHTML=`<button class="ibtn xbtn" id="xb">✖</button>${html}`;$('#modal').classList.add('on');$('#xb').onclick=closeSheet;say(bn,en)}
+function closeSheet(){$('#modal').classList.remove('on');hush()}
+$('#modal').onclick=e=>{if(e.target.id==='modal')closeSheet()};
+function drawSym(){$('#symGrid').innerHTML=SYM.map((s,i)=>`<button class="pcard" data-i="${i}">${s[0]?photo(s[0]):`<div style="height:120px;display:grid;place-items:center;font-size:64px;background:#e8f5e9">${s[1]}</div>`}<div class="pc"><b>${s[1]} ${t(s[2],s[3])}</b><small>${t(s[4],s[5])}</small></div></button>`).join('');
+  $$('#symGrid [data-i]').forEach(b=>b.onclick=()=>{const s=SYM[b.dataset.i];say(s[2]+'। '+s[4],s[3]+'. '+s[5])})}
+function drawWar(){$('#warIntro').textContent=t('১৯৭১ সালে ৯ মাস যুদ্ধ করে আমরা স্বাধীন বাংলাদেশ পেয়েছি। ধাপে ধাপে দেখো (🔊 চাপলে শোনাবে):','In 1971 we fought for 9 months to win a free Bangladesh. See it step by step (tap 🔊 to listen):');
+  $('#tl').innerHTML=WAR.map((w,i)=>`<div class="tl"><div style="display:flex;justify-content:space-between;gap:8px"><div><div class="yr">${t(w[0],w[1])}</div><b>${t(w[3],w[4])}</b></div><button class="ibtn" data-i="${i}" style="width:40px;height:40px;font-size:18px">🔊</button></div><div>${t(w[5],w[6])}</div>${w[2]?`<img src="images/photos/${w[2]}.jpg" loading="lazy" alt="" onerror="this.style.display='none'">`:''}</div>`).join('');
+  $$('#tl [data-i]').forEach(b=>b.onclick=()=>{const w=WAR[b.dataset.i];say(`${w[0]}। ${w[3]}। ${w[5]}`,`${w[1]}. ${w[4]}. ${w[6]}`)})}
+function drawDays(){const now=new Date();$('#daysIntro').textContent=t('বছরের গুরুত্বপূর্ণ দিনগুলো। আজকের সবচেয়ে কাছের দিনটি লাল দাগে দেখানো হয়েছে।','Important days of the year. The next one coming up has a red outline.');
+  const today=(now.getMonth()+1)*100+now.getDate();let next=DAYS.findIndex(d=>d[0]*100+d[1]>=today);if(next<0)next=0;
+  $('#dayList').innerHTML=DAYS.map((d,i)=>`<button class="daycard ${i===next?'today':''}" data-i="${i}"><div class="dt"><b>${n(d[1])}</b><small>${t(...MON[d[0]-1])}</small></div><div><b>${d[2]} ${t(d[3],d[4])}</b><div class="muted">${t(d[5],d[6])}</div></div></button>`).join('');
+  $$('#dayList [data-i]').forEach(b=>b.onclick=()=>{const d=DAYS[b.dataset.i];say(`${n(d[1])} ${MON[d[0]-1][0]}, ${d[3]}। ${d[5]}`,`${d[1]} ${MON[d[0]-1][1]}, ${d[4]}. ${d[6]}`)})}
+let curPlace=null;
+function drawBD(){const P=window.BDPINS,M=window.BDMAP;let s=M.nbr.map(d=>`<path d="${d}" fill="#f5f5f5" stroke="#bdbdbd" stroke-width=".6"/>`).join('');
+  s+=`<path d="${M.d}" fill="#a5d6a7" stroke="#2e7d32" stroke-width="1.2"/>`;
+  s+=`<text x="330" y="470" font-size="12" fill="#0277bd" font-style="italic" font-weight="700">${t('বঙ্গোপসাগর','Bay of Bengal')}</text><text x="40" y="40" font-size="11" fill="#9e9e9e" font-weight="700">${t('ভারত','India')}</text><text x="350" y="360" font-size="11" fill="#9e9e9e" font-weight="700">${t('মিয়ানমার','Myanmar')}</text>`;
+  Object.entries(DIV).forEach(([k,v])=>{const[x,y]=P[k];s+=`<g><rect x="${x-3}" y="${y-3}" width="6" height="6" fill="#37474f"/><text x="${x+5}" y="${y+12}" font-size="10" fill="#37474f" font-weight="700" style="paint-order:stroke;stroke:#fff;stroke-width:3px">${t(...v)}</text></g>`});
+  const off={ahsan:[-16,10],lalbagh:[-18,-8],minar:[10,-12],smriti:[-14,-16]};
+  Object.keys(PLACES).forEach(k=>{let[x,y]=P[k];const o=off[k]||[0,0];const px=x+o[0],py=y+o[1];s+=`${o[0]||o[1]?`<line x1="${x}" y1="${y}" x2="${px}" y2="${py}" stroke="#e53935" stroke-width="1"/>`:''}<g class="pin ${k===curPlace?'on':''}" data-p="${k}"><circle cx="${px}" cy="${py}" r="13" fill="transparent"/><circle class="p" cx="${px}" cy="${py}" r="6" fill="#ff9800" stroke="#fff" stroke-width="2"/></g>`});
+  $('#bd').innerHTML=s;$$('#bd [data-p]').forEach(g=>g.onclick=()=>showPlace(g.dataset.p));
+  $('#placeHelp').textContent=t('🟠 কমলা বিন্দুতে চাপ দাও, জায়গার ছবি আর তথ্য দেখো। ■ = বিভাগীয় শহর','🟠 Tap an orange dot to see the place. ■ = division city');
+  $('#placeCards').innerHTML=Object.entries(PLACES).map(([k,p])=>`<button class="pcard" data-p="${k}">${photo('bd-'+k)}<div class="pc"><b>${t(p[0],p[1])}</b><small>📍 ${t(p[2],p[3])}</small></div></button>`).join('');
+  $$('#placeCards [data-p]').forEach(b=>b.onclick=()=>{showPlace(b.dataset.p);window.scrollTo({top:0,behavior:'smooth'})})}
+function showPlace(k){curPlace=k;sfx.tap();drawBD();const p=PLACES[k];$('#placeInfo').innerHTML=`<div class="box"><h2 style="margin:0">${t(p[0],p[1])} <button class="ibtn" id="spP" style="display:inline-grid;vertical-align:middle;width:40px;height:40px;font-size:18px">🔊</button></h2><div class="muted">📍 ${t(p[2],p[3])}</div><p>${t(p[4],p[5])}</p><img class="photo" src="images/photos/bd-${k}.jpg" alt="" onerror="this.style.display='none'"></div>`;
+  const sp=()=>say(`${p[0]}, ${p[2]}। ${p[4]}`,`${p[1]}, ${p[3]}. ${p[5]}`);$('#spP').onclick=sp;sp()}
+function drawPeople(){$('#peopleIntro').textContent=t('আমাদের দেশের গর্বের মানুষেরা। কার্ডে চাপ দিলে তাঁদের গল্প শুনবে।','People who made our country proud. Tap a card to hear their story.');
+  $('#peopleCards').innerHTML=PEOPLE.map((p,i)=>`<button class="pcard" data-i="${i}"><img src="images/photos/p-${p[0]}.jpg" loading="lazy" alt="" style="height:170px;object-position:top" onerror="this.outerHTML='<div style=&quot;height:170px;display:grid;place-items:center;font-size:70px;background:#e8f5e9&quot;>👤</div>'"><div class="pc"><b>${t(p[1],p[2])}</b><small>${n(p[3])}</small></div></button>`).join('');
+  $$('#peopleCards [data-i]').forEach(b=>b.onclick=()=>{const p=PEOPLE[b.dataset.i];sheet(`<h2>${t(p[1],p[2])}</h2><div class="muted">${p[3]}</div><img class="photo" src="images/photos/p-${p[0]}.jpg" style="max-height:320px;object-fit:contain" onerror="this.style.display='none'"><p style="font-size:1.1rem">${t(p[4],p[5])}</p>`,`${p[1]}। ${p[4]}`,`${p[2]}. ${p[5]}`)})}
+
+/* ---------- quiz ---------- */
+const pk=(arr,k,f)=>shuffle([k,...shuffle(arr.filter(x=>x!==k)).slice(0,OPTN()-1)]);
+const QUIZ={
+ bday:{ic:'📅',c:'#006a4e',bn:'কোন দিবস?',en:'Which day?',make(st,api){const d=pick(DAYS);const opts=pk(DAYS,d);
+   if(Math.random()<.5)choice(st,api,{bn:`${n(d[1])} ${MON[d[0]-1][0]} কোন দিবস?`,en:`Which day is ${d[1]} ${MON[d[0]-1][1]}?`,visual:`<div class="daycard" style="width:auto"><div class="dt"><b>${n(d[1])}</b><small>${t(...MON[d[0]-1])}</small></div></div>`,options:opts.map(x=>DAYS.indexOf(x)),answer:DAYS.indexOf(d),render:v=>`${DAYS[v][2]} ${t(DAYS[v][3],DAYS[v][4])}`,small:'1.05rem'});
+   else choice(st,api,{bn:`${d[3]} কবে?`,en:`When is ${d[4]}?`,visual:`<div style="font-size:80px">${d[2]}</div>`,options:opts.map(x=>DAYS.indexOf(x)),answer:DAYS.indexOf(d),render:v=>`${n(DAYS[v][1])} ${t(...MON[DAYS[v][0]-1])}`,small:'1.3rem'})}},
+ bwar:{ic:'🏆',c:'#c62828',bn:'মুক্তিযুদ্ধ',en:'Liberation War',make(st,api){const Qs=[
+   ['বাংলাদেশ কোন সালে স্বাধীন হয়?','In which year did Bangladesh become free?',['১৯৭১','1971'],[['১৯৫২','1952'],['১৯৪৭','1947'],['১৯৬৯','1969']]],
+   ['ভাষা আন্দোলন কোন সালে হয়?','In which year was the Language Movement?',['১৯৫২','1952'],[['১৯৭১','1971'],['১৯৬৬','1966'],['১৯৪৭','1947']]],
+   ['মুক্তিযুদ্ধ কত মাস চলেছিল?','How many months did the Liberation War last?',['৯ মাস','9 months'],[['৬ মাস','6 months'],['১২ মাস','12 months'],['৩ মাস','3 months']]],
+   ['বিজয় দিবস কবে?','When is Victory Day?',['১৬ ডিসেম্বর','16 December'],[['২৬ মার্চ','26 March'],['২১ ফেব্রুয়ারি','21 February'],['১৪ এপ্রিল','14 April']]],
+   ['মুক্তিযুদ্ধে দেশ কয়টি সেক্টরে ভাগ ছিল?','How many sectors was the country divided into in the war?',['১১টি','11'],[['৭টি','7'],['৮টি','8'],['৬৪টি','64']]],
+   ['বীরশ্রেষ্ঠ কতজন?','How many Bir Sreshtho are there?',['৭ জন','7'],[['১১ জন','11'],['৫ জন','5'],['৩ জন','3']]],
+   ['মুক্তিযুদ্ধের সময় বাংলাদেশের প্রথম প্রধানমন্ত্রী কে ছিলেন?','Who was the first Prime Minister during the war?',['তাজউদ্দীন আহমদ','Tajuddin Ahmad'],[['এম এ জি ওসমানী','M. A. G. Osmani'],['এ কে ফজলুল হক','A. K. Fazlul Huq'],['মওলানা ভাসানী','Maulana Bhashani']]],
+   ['মুক্তিযুদ্ধে প্রধান সেনাপতি কে ছিলেন?','Who was commander-in-chief in the war?',['এম এ জি ওসমানী','M. A. G. Osmani'],[['তাজউদ্দীন আহমদ','Tajuddin Ahmad'],['জসীমউদ্‌দীন','Jasimuddin'],['জয়নুল আবেদিন','Zainul Abedin']]],
+   ['পাকিস্তানি সেনারা কোথায় আত্মসমর্পণ করে?','Where did the Pakistani army surrender?',['রেসকোর্স ময়দান, ঢাকা','Racecourse ground, Dhaka'],[['কক্সবাজার','Cox\'s Bazar'],['সাভার','Savar'],['মেহেরপুর','Meherpur']]],
+   ['বাংলাদেশের বর্তমান প্রধানমন্ত্রী কে?','Who is the current Prime Minister of Bangladesh?',['তারেক রহমান','Tarique Rahman'],[['মির্জা ফখরুল ইসলাম আলমগীর','Mirza Fakhrul Islam Alamgir'],['তাজউদ্দীন আহমদ','Tajuddin Ahmad'],['এ কে ফজলুল হক','A. K. Fazlul Huq']]],
+   ['বাংলাদেশের বর্তমান রাষ্ট্রপতি কে?','Who is the current President of Bangladesh?',['মির্জা ফখরুল ইসলাম আলমগীর','Mirza Fakhrul Islam Alamgir'],[['তারেক রহমান','Tarique Rahman'],['এম এ জি ওসমানী','M. A. G. Osmani'],['মওলানা ভাসানী','Maulana Bhashani']]],
+   ['বাংলাদেশের প্রথম নারী প্রধানমন্ত্রী কে?','Who was the first woman Prime Minister of Bangladesh?',['বেগম খালেদা জিয়া','Begum Khaleda Zia'],[['বেগম রোকেয়া','Begum Rokeya'],['সুফিয়া কামাল','Sufia Kamal'],['জসীমউদ্‌দীন','Jasimuddin']]],
+   ['মুজিবনগর সরকার কোন জেলায় শপথ নেয়?','In which district did the Mujibnagar Government take oath?',['মেহেরপুর','Meherpur'],[['ঢাকা','Dhaka'],['সিলেট','Sylhet'],['খুলনা','Khulna']]],
+  ];const q=pick(Qs);const opts=shuffle([q[2],...q[3].slice(0,Math.max(2,OPTN()-1))]);
+   choice(st,api,{bn:q[0],en:q[1],visual:'<div style="font-size:80px">🇧🇩</div>',options:opts.map(o=>o[1]),answer:q[2][1],render:v=>{const o=opts.find(x=>x[1]===v);return t(o[0],o[1])},small:'1.2rem'})}},
+ bpeople:{ic:'👤',c:'#6a1b9a',bn:'ব্যক্তিত্ব চিনি',en:'Famous people',make(st,api){const avail=PEOPLE.filter(p=>PHOTO_OK['p-'+p[0]]);if(avail.length<4)avail.push(...PEOPLE.slice(0,6));const p=pick(avail);const opts=pk(avail,p);
+   choice(st,api,{bn:'ছবির মানুষটি কে?',en:'Who is this?',visual:`<img src="images/photos/p-${p[0]}.jpg" style="max-height:220px;border-radius:12px">`,options:opts.map(x=>x[0]),answer:p[0],render:v=>{const x=PEOPLE.find(y=>y[0]===v);return t(x[1],x[2])},small:'1.05rem',onRight:()=>say(`${p[1]}। ${p[4]}`,`${p[2]}. ${p[5]}`)})}},
+ bplace:{ic:'📍',c:'#ef6c00',bn:'জায়গা চিনি',en:'Places',make(st,api){const ks=Object.keys(PLACES);const k=pick(ks);const opts=pk(ks,k);
+   choice(st,api,{bn:'ছবির জায়গাটির নাম কী?',en:'What is this place?',visual:`<img src="images/photos/bd-${k}.jpg" style="max-width:100%;max-height:210px;border-radius:12px">`,options:opts,answer:k,render:v=>t(PLACES[v][0],PLACES[v][1]),small:'1.05rem',onRight:()=>say(PLACES[k][4],PLACES[k][5])})}},
+ bsym:{ic:'🐯',c:'#ff8f00',bn:'জাতীয় প্রতীক',en:'National symbols',make(st,api){const Qs=[['জাতীয় ফুল কোনটি?','What is the national flower?','sym-shapla','শাপলা','Water lily'],['জাতীয় পশু কোনটি?','What is the national animal?','sym-tiger','রয়েল বেঙ্গল টাইগার','Royal Bengal tiger'],['জাতীয় পাখি কোনটি?','What is the national bird?','sym-doel','দোয়েল','Magpie robin'],['জাতীয় মাছ কোনটি?','What is the national fish?','sym-hilsa','ইলিশ','Hilsa'],['জাতীয় ফল কোনটি?','What is the national fruit?','sym-jackfruit','কাঁঠাল','Jackfruit'],['জাতীয় খেলা কোনটি?','What is the national game?','sym-kabaddi','কাবাডি','Kabaddi'],['জাতীয় বৃক্ষ কোনটি?','What is the national tree?','sym-mango','আম গাছ','Mango tree']];
+   const q=pick(Qs);const opts=pk(Qs,q);choice(st,api,{bn:q[0],en:q[1],visual:'<div style="font-size:70px">🇧🇩</div>',options:opts.map(x=>x[2]),answer:q[2],render:v=>{const x=Qs.find(y=>y[2]===v);return `<img src="images/photos/${v}.jpg" style="width:100%;height:80px;object-fit:cover;border-radius:10px"><small>${t(x[3],x[4])}</small>`},onRight:()=>say(q[3],q[4])})}},
+ bmap:{ic:'🗺️',c:'#2e7d32',bn:'মানচিত্রে খুঁজি',en:'Find on map',make(st,api){const ks=Object.keys(PLACES).filter(k=>!['ahsan','lalbagh','minar','smriti'].includes(k));const k=pick(ks);const P=window.BDPINS,M=window.BDMAP;const opts=pk(ks,k);
+   let s=`<svg viewBox="0 0 400 500" style="width:100%;max-height:280px;background:#e0f2f1;border-radius:14px"><path d="${M.d}" fill="#a5d6a7" stroke="#2e7d32"/><circle cx="${P[k][0]}" cy="${P[k][1]}" r="9" fill="#e53935"><animate attributeName="r" values="7;13;7" dur="1.2s" repeatCount="indefinite"/></circle></svg>`;
+   choice(st,api,{bn:'মানচিত্রে লাল বিন্দুর জায়গাটি কোনটি?',en:'Which place is at the red dot?',visual:s,options:opts,answer:k,render:v=>t(PLACES[v][0],PLACES[v][1]),small:'1.05rem'})}},
+};
+function drawAll(){drawSym();drawWar();drawDays();drawBD();drawPeople();if(curPlace)showPlace(curPlace);if(T&&T.cur==='quiz')quizMenu(QUIZ,$('#quiz'))}
+let T=null;
+chrome('আমার বাংলাদেশ','My Bangladesh',()=>{T.draw();drawAll()});
+T=tabs([{id:'sym',ic:'🇧🇩',bn:'জাতীয় প্রতীক',en:'Symbols'},{id:'war',ic:'🏆',bn:'মুক্তিযুদ্ধ',en:'Liberation War'},{id:'days',ic:'📅',bn:'গুরুত্বপূর্ণ দিবস',en:'Important days'},{id:'places',ic:'📍',bn:'দর্শনীয় স্থান',en:'Places'},{id:'people',ic:'👤',bn:'বিখ্যাত ব্যক্তি',en:'Famous people'},{id:'quiz',ic:'🎮',bn:'খেলা',en:'Games'}],id=>{if(id==='quiz')quizMenu(QUIZ,$('#quiz'))});
+PEOPLE.forEach(p=>probe('p-'+p[0]));
+drawAll();
+if(location.hash==='#quiz')T.go('quiz');
+</script>
+</body>
+</html>

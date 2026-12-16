@@ -1,0 +1,189 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ff9800">
+<title>পৃথিবী চিনি · World Explorer</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="tabs"></div>
+
+  <!-- MAP -->
+  <section class="pane" id="pane-map">
+    <input class="search" id="search" placeholder="">
+    <div class="chiprow" id="results" style="margin-bottom:8px"></div>
+    <div class="mapwrap" id="mapwrap">
+      <svg id="map" viewBox="0 0 1000 520"></svg>
+      <div class="zoom"><button id="zin">+</button><button id="zout">−</button><button id="zreset" style="font-size:16px">⟲</button></div>
+    </div>
+    <div class="legend" id="legend"></div>
+    <p class="muted" id="mapHelp"></p>
+    <div id="info"></div>
+  </section>
+
+  <!-- CURRENCY -->
+  <section class="pane" id="pane-cur">
+    <p class="muted" id="curHelp"></p>
+    <div class="cards" id="curCards"></div>
+    <h2 class="sec" id="curQuizH"></h2>
+    <div class="box" id="curQuiz"></div>
+  </section>
+
+  <!-- CONTINENTS & OCEANS -->
+  <section class="pane" id="pane-geo">
+    <h2 class="sec" id="h7"></h2>
+    <div class="cards" id="contCards"></div>
+    <h2 class="sec" id="h5"></h2>
+    <div class="cards" id="oceanCards"></div>
+  </section>
+
+  <!-- QUIZ -->
+  <section class="pane" id="pane-quiz"><div id="quiz"></div></section>
+</div>
+
+<script src="data/world.js"></script>
+<script src="data/countries.js"></script>
+<script src="lib.js"></script>
+<script>
+const WD=window.WORLD,INF=WD.info,FE=window.FEATURED,CT=window.CONTINENTS,OC=window.OCEANS,LB=window.LABELS;
+const cname=k=>FE[k]?t(FE[k].bn,INF[k].n):(INF[k]?INF[k].n:k);
+const cname2=k=>FE[k]?[FE[k].bn,INF[k].n]:[INF[k].n,INF[k].n];
+const flag=k=>INF[k]?`images/flags/${INF[k].cc}.svg`:'';
+const fmtArea=a=>n(Math.round(a).toLocaleString('en-IN'));
+let selected=null,contMode=null,oceanSel=null;
+
+/* ---------- map ---------- */
+const svg=$('#map');
+function drawMap(){
+  let s=`<path d="${WD.sphere}" fill="#b3e5fc"/><path d="${WD.graticule}" fill="none" stroke="#81d4fa" stroke-width=".5"/>`;
+  WD.shapes.forEach(sh=>{const i=INF[sh.id];const col=i?CT[i.ct].col:'#cfd8dc';s+=`<path class="ctry" data-k="${sh.id}" d="${sh.d}" fill="${col}"/>`});
+  Object.entries(INF).forEach(([k,i])=>{if(i.m)s+=`<circle class="ctry" data-k="${k}" cx="${i.x}" cy="${i.y}" r="3" fill="${CT[i.ct].col}" stroke="#555" stroke-width=".6"/>`});
+  const oc={pacific:['প্রশান্ত মহাসাগর','Pacific Ocean'],pacific2:['প্রশান্ত মহাসাগর','Pacific Ocean'],atlantic:['আটলান্টিক মহাসাগর','Atlantic Ocean'],atlantic2:['আটলান্টিক মহাসাগর','Atlantic Ocean'],indian:['ভারত মহাসাগর','Indian Ocean'],southern:['দক্ষিণ মহাসাগর','Southern Ocean'],arctic:['উত্তর মহাসাগর','Arctic Ocean'],bay:['বঙ্গোপসাগর','Bay of Bengal']};
+  Object.entries(LB.o).forEach(([k,[x,y]])=>{s+=`<text class="ocean" data-o="${k.replace('2','')}" x="${x}" y="${y}" text-anchor="middle" font-size="${k==='bay'?9:14}">${t(...oc[k])}</text>`});
+  if(contMode==='labels')Object.entries(LB.c).forEach(([k,[x,y]])=>{s+=`<text class="clab" x="${x}" y="${y}" text-anchor="middle" font-size="15">${t(CT[k].bn,CT[k].en)}</text>`});
+  svg.innerHTML=s;paint();
+}
+function paint(){
+  const nb=selected&&INF[selected]?INF[selected].b:[];
+  svg.querySelectorAll('.ctry').forEach(p=>{const k=p.dataset.k;p.classList.toggle('sel',k===selected);p.classList.toggle('nb',nb.includes(k));
+    p.classList.toggle('dim',!!(contMode&&contMode!=='labels'&&INF[k]&&INF[k].ct!==contMode))});
+  svg.querySelectorAll('.ocean').forEach(o=>{o.style.fontSize=oceanSel&&o.dataset.o===oceanSel?'22px':'';o.style.fill=oceanSel&&o.dataset.o===oceanSel?'#d50000':''});
+}
+/* pan & zoom */
+let vb={x:0,y:0,w:1000,h:520};
+const setVB=()=>{vb.w=Math.min(1000,Math.max(60,vb.w));vb.h=vb.w*.52;vb.x=Math.min(1000-vb.w,Math.max(0,vb.x));vb.y=Math.min(520-vb.h,Math.max(0,vb.y));svg.setAttribute('viewBox',`${vb.x} ${vb.y} ${vb.w} ${vb.h}`)};
+function zoomAt(f,cx,cy){cx=cx??vb.x+vb.w/2;cy=cy??vb.y+vb.h/2;const nw=Math.min(1000,Math.max(60,vb.w*f));vb.x=cx-(cx-vb.x)*nw/vb.w;vb.y=cy-(cy-vb.y)*nw/vb.w;vb.w=nw;setVB()}
+function focus(k){const i=INF[k];if(!i)return;let cx=i.x,cy=i.y;const el=svg.querySelector(`path[data-k="${k}"]`);if(el){const b=el.getBBox();cx=b.x+b.width/2;cy=b.y+b.height/2;vb.w=Math.max(160,Math.min(1000,Math.max(b.width,b.height/.52)*3))}else vb.w=200;vb.h=vb.w*.52;vb.x=cx-vb.w/2;vb.y=cy-vb.h/2;setVB()}
+$('#zin').onclick=()=>zoomAt(.6);$('#zout').onclick=()=>zoomAt(1.6);$('#zreset').onclick=()=>{vb={x:0,y:0,w:1000,h:520};setVB()};
+const ptrs=new Map();let moved=0,pinch0=null;
+const toMap=(cx,cy)=>{const r=svg.getBoundingClientRect();return[vb.x+(cx-r.left)/r.width*vb.w,vb.y+(cy-r.top)/r.height*vb.h]};
+svg.addEventListener('pointerdown',e=>{ptrs.set(e.pointerId,{x:e.clientX,y:e.clientY});moved=0;if(ptrs.size===2){const[a,b]=[...ptrs.values()];pinch0={d:Math.hypot(a.x-b.x,a.y-b.y),w:vb.w}}});
+svg.addEventListener('pointermove',e=>{const p=ptrs.get(e.pointerId);if(!p)return;const r=svg.getBoundingClientRect();
+  if(ptrs.size===2&&pinch0){p.x=e.clientX;p.y=e.clientY;const[a,b]=[...ptrs.values()];const d=Math.hypot(a.x-b.x,a.y-b.y);const[cx,cy]=toMap((a.x+b.x)/2,(a.y+b.y)/2);zoomAt(pinch0.w*pinch0.d/d/vb.w,cx,cy);moved=99;return}
+  const dx=e.clientX-p.x,dy=e.clientY-p.y;moved+=Math.abs(dx)+Math.abs(dy);if(moved>6){vb.x-=dx/r.width*vb.w;vb.y-=dy/r.height*vb.h;setVB()}p.x=e.clientX;p.y=e.clientY});
+const up=e=>{ptrs.delete(e.pointerId);if(ptrs.size<2)pinch0=null};
+svg.addEventListener('pointerup',e=>{const wasTap=moved<=6&&ptrs.size===1;up(e);if(wasTap){const el=document.elementFromPoint(e.clientX,e.clientY);if(el&&el.dataset&&el.dataset.k)select(el.dataset.k,false)}});
+svg.addEventListener('pointercancel',up);
+svg.addEventListener('wheel',e=>{e.preventDefault();const[cx,cy]=toMap(e.clientX,e.clientY);zoomAt(e.deltaY>0?1.2:.83,cx,cy)},{passive:false});
+
+/* ---------- country card ---------- */
+function select(k,doFocus=true){selected=k;contMode=null;oceanSel=null;paint();if(doFocus)focus(k);sfx.tap();showInfo(k);setTimeout(()=>$('#info').scrollIntoView({behavior:'smooth',block:'start'}),50)}
+function showInfo(k){const i=INF[k],f=FE[k];if(!i)return;
+  const cap=f?t(...f.cap):i.cap,cur=f?t(...f.cur):i.cur;
+  const nbs=i.b.filter(x=>INF[x]);
+  const speakBn=`${f?f.bn:i.n}। রাজধানী ${f?f.cap[0]:i.cap}। মুদ্রা ${f?f.cur[0]:i.cur}। ${f?f.fam[0]:''} ${nbs.length?'পাশের দেশ: '+nbs.map(x=>FE[x]?FE[x].bn:INF[x].n).join(', '):''}`;
+  const speakEn=`${i.n}. Capital: ${i.cap}. Currency: ${i.cur}. ${f?f.fam[1]:''} ${nbs.length?'Neighbours: '+nbs.map(x=>INF[x].n).join(', '):''}`;
+  $('#info').innerHTML=`<div class="box info">
+   <div class="hd"><img class="flag" src="${flag(k)}" alt=""><div style="flex:1"><h2>${cname(k)}</h2><div class="muted">${t(i.n,f?f.bn:'')}</div></div><button class="ibtn" id="spkC">🔊</button></div>
+   <div class="facts">
+    <div class="fact"><b>🏛️ ${t('রাজধানী','Capital')}</b><span>${cap||'–'}</span></div>
+    <div class="fact"><b>💵 ${t('মুদ্রা','Currency')}</b><span>${cur||'–'} ${i.sym?'('+i.sym+')':''}</span></div>
+    <div class="fact"><b>🌏 ${t('মহাদেশ','Continent')}</b><span>${t(CT[i.ct].bn,CT[i.ct].en)}</span></div>
+    <div class="fact"><b>🗣️ ${t('ভাষা','Language')}</b><span>${i.lang||'–'}</span></div>
+    <div class="fact"><b>📐 ${t('আয়তন','Area')}</b><span>${fmtArea(i.a)} ${t('বর্গ কিমি','km²')}</span></div>
+   </div>
+   ${f?`<div><b>⭐ ${t('বিখ্যাত','Famous for')}:</b> ${t(...f.fam)}</div>
+   <div class="cards" style="grid-template-columns:1fr 1fr">
+     <div><img class="photo" src="images/photos/lm-${k}.jpg" onerror="this.parentNode.style.display='none'" loading="lazy" alt=""><div class="muted">📸 ${t(...f.lm)}</div></div>
+     <div><img class="photo" src="images/photos/cur-${CUR_IMG(k)}.jpg" onerror="this.parentNode.style.display='none'" loading="lazy" alt=""><div class="muted">💵 ${t('মুদ্রা','Money')}: ${t(...f.cur)}</div></div>
+   </div>`:''}
+   <div><b>🤝 ${t('পাশের দেশ','Neighbouring countries')}</b> <span class="muted">(${t('মানচিত্রে হলুদ','yellow on the map')})</span>
+    <div class="chiprow" style="margin-top:6px">${nbs.length?nbs.map(x=>`<button data-go="${x}"><img src="${flag(x)}" style="width:20px;vertical-align:middle;border-radius:2px"> ${cname(x)}</button>`).join(''):`<span class="muted">${t('কোনো স্থলসীমান্ত নেই (দ্বীপ দেশ)','No land neighbours (island country)')}</span>`}</div></div>
+  </div>`;
+  $('#spkC').onclick=()=>say(speakBn,speakEn);say(speakBn,speakEn);
+  $$('#info [data-go]').forEach(b=>b.onclick=()=>select(b.dataset.go));
+}
+/* search */
+function doSearch(){const q=$('#search').value.trim().toLowerCase();let list;
+  if(!q)list=Object.keys(FE);else list=Object.keys(INF).filter(k=>INF[k].n.toLowerCase().includes(q)||(FE[k]&&FE[k].bn.includes(q))||(INF[k].cap||'').toLowerCase().includes(q)).slice(0,24);
+  $('#results').innerHTML=list.map(k=>`<button data-go="${k}"><img src="${flag(k)}" style="width:20px;vertical-align:middle;border-radius:2px"> ${cname(k)}</button>`).join('');
+  $$('#results [data-go]').forEach(b=>b.onclick=()=>select(b.dataset.go))}
+$('#search').oninput=doSearch;
+
+/* ---------- currency ---------- */
+function drawCur(){$('#curHelp').textContent=t('বিভিন্ন দেশের টাকা দেখো। কার্ডে চাপ দিলে মানচিত্রে দেশটি দেখাবে।','See money from different countries. Tap a card to see the country on the map.');
+  $('#curCards').innerHTML=Object.keys(FE).map(k=>`<button class="pcard" data-go="${k}"><img src="images/photos/cur-${CUR_IMG(k)}.jpg" loading="lazy" alt="" onerror="this.src='${flag(k)}'"><div class="pc"><b><img src="${flag(k)}" style="width:22px;vertical-align:middle;border-radius:2px"> ${cname(k)}</b><small>💵 ${t(...FE[k].cur)} ${INF[k].sym?'('+INF[k].sym+')':''}</small><small>🏛️ ${t(...FE[k].cap)}</small></div></button>`).join('');
+  $$('#curCards [data-go]').forEach(b=>b.onclick=()=>{T.go('map');select(b.dataset.go)});
+  $('#curQuizH').textContent=t('🎮 টাকা চিনি খেলা','🎮 Know the money game')}
+function startCurQuiz(){$('#quiz').innerHTML='';startQuiz({wcur:QUIZ.wcur},'wcur',$('#curQuiz'))}
+
+/* ---------- continents & oceans ---------- */
+function drawGeo(){$('#h7').textContent=t('🌏 সাত মহাদেশ','🌏 Seven continents');$('#h5').textContent=t('🌊 পাঁচ মহাসাগর','🌊 Five oceans');
+  const count=c=>Object.values(INF).filter(i=>i.ct===c).length;
+  $('#contCards').innerHTML=Object.entries(CT).map(([k,c])=>`<button class="pcard" data-c="${k}"><img src="images/photos/${c.img}.jpg" loading="lazy" alt="" style="border-bottom:6px solid ${c.col}"><div class="pc"><b>${t(c.bn,c.en)}</b><small>${t(...c.f)}</small>${k!=='AN'?`<small>🏳️ ${t('দেশ/অঞ্চল','countries/areas')}: ${n(count(k))}</small>`:''}</div></button>`).join('');
+  $('#oceanCards').innerHTML=Object.entries(OC).map(([k,o])=>`<button class="pcard" data-o="${k}"><img src="images/photos/${o.img}.jpg" loading="lazy" alt=""><div class="pc"><b>${t(o.bn,o.en)}</b><small>${t(...o.f)}</small></div></button>`).join('');
+  $$('#contCards [data-c]').forEach(b=>b.onclick=()=>{const c=CT[b.dataset.c];say(c.bn+'। '+c.f[0],c.en+'. '+c.f[1]);T.go('map');selected=null;oceanSel=null;contMode=b.dataset.c;drawMap();$('#info').innerHTML=`<div class="box"><h2>${t(c.bn,c.en)}</h2><p>${t(...c.f)}</p></div>`});
+  $$('#oceanCards [data-o]').forEach(b=>b.onclick=()=>{const o=OC[b.dataset.o];say(o.bn+'। '+o.f[0],o.en+'. '+o.f[1]);T.go('map');selected=null;contMode=null;oceanSel=b.dataset.o;drawMap();$('#info').innerHTML=`<div class="box"><h2>🌊 ${t(o.bn,o.en)}</h2><p>${t(...o.f)}</p><p class="muted">${t('মানচিত্রে লাল লেখা দেখো','Look for the red label on the map')}</p></div>`});
+}
+
+/* ---------- quiz ---------- */
+let miniCache={};
+function mini(hiK,dot){const key=S.lang;let base=miniCache[key];if(!base){base='';WD.shapes.forEach(sh=>{const i=INF[sh.id];base+=`<path data-k="${sh.id}" d="${sh.d}" fill="${i?'#c5e1a5':'#cfd8dc'}" stroke="#fff" stroke-width=".4"/>`});miniCache[key]=base}
+  let s=`<svg viewBox="0 0 1000 520" style="width:100%;background:#b3e5fc;border-radius:14px"><path d="${WD.sphere}" fill="#b3e5fc"/>${base}`;
+  if(hiK){const sh=WD.shapes.find(x=>x.id===hiK);if(sh)s+=`<path d="${sh.d}" fill="#e53935" stroke="#b71c1c" stroke-width="1.5"/>`;const i=INF[hiK];s+=`<circle cx="${i.x}" cy="${i.y}" r="14" fill="none" stroke="#e53935" stroke-width="3"><animate attributeName="r" values="10;22;10" dur="1.4s" repeatCount="indefinite"/></circle>`}
+  if(dot)s+=`<circle cx="${dot[0]}" cy="${dot[1]}" r="10" fill="#e53935"><animate attributeName="r" values="7;14;7" dur="1.2s" repeatCount="indefinite"/></circle><text x="${dot[0]}" y="${dot[1]+5}" text-anchor="middle" font-size="14" fill="#fff" font-weight="800">?</text>`;
+  return s+'</svg>'}
+const FK=Object.keys(FE);
+const others=(k,pool=FK)=>shuffle(pool.filter(x=>x!==k)).slice(0,OPTN()-1);
+const ALLK=Object.keys(INF).filter(k=>INF[k].cap&&!INF[k].m&&INF[k].a>20000);
+const POOL=()=>HARD()?[...new Set([...FK,...ALLK])]:FK;
+const capOf=k=>FE[k]?FE[k].cap:[INF[k].cap,INF[k].cap];
+const QUIZ={
+ wcap:{ic:'🏛️',c:'#5c6bc0',bn:'রাজধানী খেলা',en:'Capitals',make(st,api){const P=POOL(),k=pick(P),opts=shuffle([k,...others(k,P)]);
+   choice(st,api,{bn:`${cname2(k)[0]}-এর রাজধানী কোনটি?`,en:`What is the capital of ${INF[k].n}?`,visual:`<img src="${flag(k)}" style="height:90px;border-radius:8px;box-shadow:var(--sh)"><div class="story">${cname(k)}</div>`,options:opts,answer:k,render:v=>bi(capOf(v)),small:'1.1rem',onRight:()=>say(`${cname2(k)[0]}-এর রাজধানী ${capOf(k)[0]}`,`The capital of ${INF[k].n} is ${INF[k].cap}`)})}},
+ wcur:{ic:'💵',c:'#2e7d32',bn:'মুদ্রা চিনি',en:'Currencies',make(st,api){const pool=FK.filter(k=>!['FRA','DEU','ITA','GRC','ESP'].includes(k));const k=pick(pool),opts=shuffle([k,...others(k,pool)]);
+   if(Math.random()<.5)choice(st,api,{bn:'এই টাকা (নোট) কোন দেশের?',en:'Which country uses this money?',visual:`<img src="images/photos/cur-${CUR_IMG(k)}.jpg" style="max-width:100%;max-height:200px;border-radius:12px" onerror="this.outerHTML='<div class=bignum>${INF[k].sym||''} ${FE[k].cur[1]}</div>'">`,options:opts,answer:k,render:v=>`<span style="display:flex;gap:6px;align-items:center;font-size:1.1rem"><img src="${flag(v)}" style="width:28px">${cname(v)}</span>`,onRight:()=>say(`${FE[k].bn}-এর মুদ্রা ${FE[k].cur[0]}`,`${INF[k].n} uses the ${INF[k].cur}`)});
+   else{const curOpts=shuffle([k,...others(k,pool).filter(x=>FE[x].cur[1]!==FE[k].cur[1])]).slice(0,OPTN());if(!curOpts.includes(k))curOpts[0]=k;
+   choice(st,api,{bn:`${FE[k].bn}-এর মুদ্রার নাম কী?`,en:`What is the currency of ${INF[k].n}?`,visual:`<img src="${flag(k)}" style="height:90px;border-radius:8px;box-shadow:var(--sh)">`,options:shuffle(curOpts),answer:k,render:v=>bi(FE[v].cur),small:'1.3rem'})}}},
+ wflag:{ic:'🏳️',c:'#c62828',bn:'পতাকা চিনি',en:'Flags',make(st,api){const P=POOL(),k=pick(P),opts=shuffle([k,...others(k,P)]);
+   choice(st,api,{bn:'এটি কোন দেশের পতাকা?',en:'Whose flag is this?',visual:`<img src="${flag(k)}" style="height:120px;border-radius:8px;box-shadow:var(--sh)">`,options:opts,answer:k,render:v=>bi(cname2(v)),small:'1.2rem'})}},
+ wcont:{ic:'🌏',c:'#ef6c00',bn:'কোন মহাদেশ?',en:'Which continent?',make(st,api){const k=pick(POOL().filter(x=>!INF[x].m)),c=INF[k].ct,opts=shuffle([c,...shuffle(Object.keys(CT).filter(x=>x!==c&&x!=='AN')).slice(0,Math.min(5,OPTN()-1))]);
+   choice(st,api,{bn:HARD()?'লাল দেশটি কোন মহাদেশে?':`লাল দেশটি ${cname2(k)[0]}। এটি কোন মহাদেশে?`,en:HARD()?'Which continent is the red country in?':`The red country is ${INF[k].n}. Which continent is it in?`,visual:mini(k),options:opts,answer:c,render:v=>bi([CT[v].bn,CT[v].en]),small:'1.15rem'})}},
+ wocean:{ic:'🌊',c:'#0277bd',bn:'মহাসাগর চিনি',en:'Oceans',make(st,api){const keys=['pacific','atlantic','indian','southern','arctic'];const k=pick(keys);const pos=LB.o[k];const nk=Math.min(4,OPTN()-1);
+   choice(st,api,{bn:'লাল বিন্দুটি কোন মহাসাগরে?',en:'Which ocean is the red dot in?',visual:mini(null,pos),options:shuffle([k,...shuffle(keys.filter(x=>x!==k)).slice(0,nk)]),answer:k,render:v=>bi([OC[v].bn,OC[v].en]),small:'1.1rem',onRight:()=>say(OC[k].bn,OC[k].en)})}},
+ wland:{ic:'🗼',c:'#6d4c41',bn:'বিখ্যাত স্থান',en:'Famous places',make(st,api){const k=pick(FK),opts=shuffle([k,...others(k)]);
+   choice(st,api,{bn:'এই বিখ্যাত জায়গাটি কোন দেশে?',en:'Which country is this famous place in?',visual:`<img src="images/photos/lm-${k}.jpg" style="max-width:100%;max-height:210px;border-radius:12px"><div class="story">📸 ${t(...FE[k].lm)}</div>`,options:opts,answer:k,render:v=>`<span style="display:flex;gap:6px;align-items:center;font-size:1.1rem"><img src="${flag(v)}" style="width:28px">${cname(v)}</span>`})}},
+ wnb:{ic:'🤝',c:'#00897b',bn:'প্রতিবেশী দেশ',en:'Neighbours',make(st,api){const base=pick(FK.filter(k=>INF[k].b.filter(x=>FE[x]).length));const nb=pick(INF[base].b.filter(x=>FE[x]));const opts=shuffle([nb,...shuffle(FK.filter(x=>x!==base&&!INF[base].b.includes(x))).slice(0,OPTN()-1)]);
+   choice(st,api,{bn:`কোন দেশটি ${FE[base].bn}-এর পাশের দেশ (সীমান্ত আছে)?`,en:`Which country shares a border with ${INF[base].n}?`,visual:mini(base),options:opts,answer:nb,render:v=>`<span style="display:flex;gap:6px;align-items:center;font-size:1.1rem"><img src="${flag(v)}" style="width:28px">${cname(v)}</span>`})}},
+};
+
+/* ---------- boot ---------- */
+function drawLegend(){$('#legend').innerHTML=Object.values(CT).map(c=>`<span><i style="background:${c.col}"></i>${t(c.bn,c.en)}</span>`).join('')+`<span><i style="background:#e53935"></i>${t('বাছাই','selected')}</span><span><i style="background:#ffd54f"></i>${t('পাশের দেশ','neighbour')}</span>`;
+  $('#mapHelp').textContent=t('👆 যেকোনো দেশে চাপ দাও। দুই আঙুলে বা + − দিয়ে বড়-ছোট করো, টেনে সরাও।','👆 Tap any country. Zoom with two fingers or + −, drag to move.');
+  $('#search').placeholder=t('🔍 দেশের নাম লিখে খোঁজো (যেমন Japan)','🔍 Search a country (e.g. Japan)')}
+function redraw(){drawLegend();drawMap();doSearch();drawCur();drawGeo();if(selected)showInfo(selected);if(T.cur==='quiz')quizMenu(QUIZ,$('#quiz'));if(T.cur==='cur')startCurQuiz()}
+chrome('পৃথিবী চিনি','World Explorer',redraw);
+const T=tabs([{id:'map',ic:'🗺️',bn:'মানচিত্র',en:'Map'},{id:'cur',ic:'💵',bn:'বিভিন্ন দেশের টাকা',en:'Money of the world'},{id:'geo',ic:'🌏',bn:'মহাদেশ ও মহাসাগর',en:'Continents & Oceans'},{id:'quiz',ic:'🎮',bn:'খেলা',en:'Games'}],id=>{if(Q)clearTimeout(Q.timer);$('#curQuiz').innerHTML='';if(id==='quiz')quizMenu(QUIZ,$('#quiz'));if(id==='cur')startCurQuiz();if(id==='map')paint()});
+redraw();
+const start=new URLSearchParams(location.search).get('c')||'BGD';
+if(start&&INF[start]){selected=start;paint();showInfo(start);hush()}
+if(location.hash==='#quiz')T.go('quiz');
+if(location.hash==='#curquiz'){T.go('cur');setTimeout(()=>$('#curQuizH').scrollIntoView({behavior:'smooth'}),300)}
+</script>
+</body>
+</html>

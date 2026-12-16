@@ -1,0 +1,60 @@
+name: Build Android app
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+
+      - name: Copy the web app into www
+        run: |
+          mkdir -p build/www
+          cp -r index.html world.html bangladesh.html measure.html lib.js lib.css manifest.json sw.js data fonts images build/www/
+          cp -r assets build/assets
+
+      - name: Create the Capacitor Android project
+        working-directory: build
+        run: |
+          npm init -y >/dev/null
+          npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/text-to-speech@6 @capacitor/assets@3
+          npx cap init "Ayatastic" com.istiak.ayatastic --web-dir www
+          npx cap add android
+          npx capacitor-assets generate --android --iconBackgroundColor '#00a4fd' --splashBackgroundColor '#00a4fd' || echo "icon generation skipped"
+          npx cap sync android
+
+      - name: Build the APK
+        working-directory: build/android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --no-daemon
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Ayatastic.apk
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Ayatastic-apk
+          path: Ayatastic.apk
+
+      - name: Publish the APK as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v${{ github.run_number }}
+          name: Ayatastic Android v${{ github.run_number }}
+          body: Download Ayatastic.apk below and open it on an Android phone to install.
+          files: Ayatastic.apk

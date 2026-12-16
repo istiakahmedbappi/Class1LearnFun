@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ff9800">
+<title>মাপজোখ · Measuring Lab</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.lab svg{width:100%;height:auto;display:block;touch-action:none}
+.reading{font-size:1.3rem;font-weight:800;text-align:center;margin:6px 0}
+.ctrl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 0}
+.ctrl button{background:#fff;border-radius:14px;padding:10px 14px;font-weight:700;box-shadow:var(--sh)}
+.ctrl button.on{background:var(--orange);color:#fff}
+.wt{background:linear-gradient(#b0bec5,#78909c);color:#fff;border-radius:10px 10px 6px 6px;padding:10px 12px;font-weight:800;box-shadow:0 4px 0 #546e7a;min-width:70px}
+.ladder{display:grid;gap:8px}
+.ladder div{display:flex;align-items:center;gap:10px;background:#fff;border-radius:14px;padding:8px 12px;box-shadow:var(--sh)}
+.ladder b{font-size:1.3rem;min-width:84px}
+.ladder .ex{font-size:2rem}
+.big{font-size:1.2rem;font-weight:800;color:#c62828;text-align:center;margin:8px 0}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="tabs"></div>
+  <section class="pane" id="pane-len"></section>
+  <section class="pane" id="pane-wt"></section>
+  <section class="pane" id="pane-liq"></section>
+  <section class="pane" id="pane-tools"></section>
+  <section class="pane" id="pane-quiz"><div id="quiz"></div></section>
+</div>
+<script src="lib.js"></script>
+<script>
+/* ================= LENGTH ================= */
+const PX=60,X0=20; // 60 px per cm on a 0-10 cm ruler
+const fmtLen=mm=>{const c=Math.floor(mm/10),m=mm%10;return S.lang==='bn'?`${n(c)} সেমি${m?` ${n(m)} মিমি`:''}`:`${c} cm${m?` ${m} mm`:''}`};
+function rulerSVG(y=110,maxCm=10){let s=`<defs><linearGradient id="wood" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff3c4"/><stop offset="1" stop-color="#ffd54f"/></linearGradient></defs>`;
+  s+=`<rect x="6" y="${y}" width="${X0+maxCm*PX+14}" height="62" rx="6" fill="url(#wood)" stroke="#c49000" stroke-width="2"/>`;
+  for(let mm=0;mm<=maxCm*10;mm++){const x=X0+mm*PX/10,h=mm%10===0?24:mm%5===0?16:9;s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y+h}" stroke="#3e2723" stroke-width="${mm%10===0?1.6:.8}"/>`;if(mm%10===0)s+=`<text x="${x}" y="${y+42}" text-anchor="middle" font-size="21" font-weight="700" fill="#3e2723">${n(mm/10)}</text>`}
+  s+=`<text x="${X0+maxCm*PX-4}" y="${y+58}" text-anchor="end" font-size="11" fill="#6d4c41">${t('সেন্টিমিটার (সেমি)','centimetres (cm)')}</text>`;return s}
+function pencilSVG(x,y,len,col,id=''){const e=len*.07,b=len*.04,cone=len*.13,body=len-e-b-cone;let s=`<g ${id?`id="${id}"`:''} style="cursor:grab">`;
+  s+=`<rect x="${x}" y="${y}" width="${e}" height="22" rx="4" fill="#f48fb1"/><rect x="${x+e}" y="${y}" width="${b}" height="22" fill="#b0bec5"/>`;
+  s+=`<rect x="${x+e+b}" y="${y}" width="${body}" height="22" fill="${col}"/><rect x="${x+e+b}" y="${y}" width="${body}" height="7" fill="#fff" opacity=".25"/>`;
+  s+=`<path d="M${x+e+b+body} ${y}L${x+len} ${y+11}L${x+e+b+body} ${y+22}Z" fill="#f5cba7"/><path d="M${x+len-cone*.3} ${y+11-3.3}L${x+len} ${y+11}L${x+len-cone*.3} ${y+11+3.3}Z" fill="#37474f"/></g>`;return s}
+let L={mm:67,x:X0+30,col:'#ffb300'};
+function drawLen(){const p=$('#pane-len');
+  p.innerHTML=`<div class="box lab"><h2 style="margin:0">📏 ${t('স্কেল দিয়ে মাপি','Measure with a ruler')}</h2>
+   <p class="muted">${t('পেন্সিলটি টেনে স্কেলের ০ দাগে মেলাও। তারপর শেষ মাথা কোন দাগে আছে দেখো।','Drag the pencil so it starts at 0. Then see where its tip ends.')}</p>
+   <svg id="rsvg" viewBox="0 0 650 190">${rulerSVG()}<g id="pen"></g><line id="g0" y1="60" y2="182" stroke="#e53935" stroke-dasharray="4 3"/><line id="g1" y1="60" y2="182" stroke="#1e88e5" stroke-dasharray="4 3"/></svg>
+   <div class="reading" id="rd"></div>
+   <div class="ctrl"><button id="snap">🎯 ${t('০ দাগে বসাও','Put at 0')}</button><button id="newp">✏️ ${t('নতুন পেন্সিল','New pencil')}</button><button id="zoom1">🔍 ${t('১ সেমি বড় করে দেখো','Zoom into 1 cm')}</button></div>
+   <div id="zoomBox"></div></div>
+  <div class="box"><h2 style="margin:0 0 8px">🪜 ${t('দৈর্ঘ্যের একক','Units of length')}</h2><div class="ladder">
+   <div><span class="ex">🐜</span><b>${t('মিলিমিটার','millimetre')}</b><span>${t('সবচেয়ে ছোট দাগ। একটা পিঁপড়া প্রায় ৩ মিমি।','The tiniest marks. An ant is about 3 mm.')}</span></div>
+   <div><span class="ex">💅</span><b>${t('সেন্টিমিটার','centimetre')}</b><span>${t('১০ মিমি = ১ সেমি। তোমার আঙুলের নখ প্রায় ১ সেমি চওড়া।','10 mm = 1 cm. Your fingernail is about 1 cm wide.')}</span></div>
+   <div><span class="ex">🚪</span><b>${t('মিটার','metre')}</b><span>${t('১০০ সেমি = ১ মিটার। একটা দরজা প্রায় ২ মিটার উঁচু।','100 cm = 1 m. A door is about 2 m tall.')}</span></div>
+   <div><span class="ex">🚶</span><b>${t('কিলোমিটার','kilometre')}</b><span>${t('১০০০ মিটার = ১ কিলোমিটার। হেঁটে প্রায় ১৫ মিনিট। ঢাকা থেকে চট্টগ্রাম প্রায় ২৫০ কিমি।','1000 m = 1 km, about 15 minutes of walking. Dhaka to Chattogram is about 250 km.')}</span></div>
+  </div></div>
+  <div class="box lab"><h2 style="margin:0">⚖️ ${t('তুলনা করি: কোনটা লম্বা?','Compare: which is longer?')}</h2><svg viewBox="0 0 650 230" id="cmp"></svg><div class="reading" id="cmpTxt"></div><div class="ctrl"><button id="cmpNew">🔄 ${t('নতুন জোড়া','New pair')}</button></div></div>`;
+  const svg=$('#rsvg');
+  const upd=()=>{const len=L.mm*PX/10;$('#pen').innerHTML=pencilSVG(L.x,70,len,L.col);$('#g0').setAttribute('x1',L.x);$('#g0').setAttribute('x2',L.x);$('#g1').setAttribute('x1',L.x+len);$('#g1').setAttribute('x2',L.x+len);
+    const start=(L.x-X0)/PX*10,end=start+L.mm;const atZero=Math.abs(start)<2;
+    $('#rd').innerHTML=atZero?`✅ ${t('পেন্সিলটি','The pencil is')} <span style="color:#c62828">${fmtLen(L.mm)}</span> ${t('লম্বা','long')}`:`${t('শুরু','Start')}: ${n((start/10).toFixed(1))} · ${t('শেষ','End')}: ${n((end/10).toFixed(1))} → ${t('দৈর্ঘ্য = শেষ − শুরু','length = end − start')} = ${fmtLen(L.mm)}`};
+  let drag=null;svg.addEventListener('pointerdown',e=>{const r=svg.getBoundingClientRect();drag={x0:e.clientX,lx:L.x,sc:650/r.width};svg.setPointerCapture(e.pointerId)});
+  svg.addEventListener('pointermove',e=>{if(!drag)return;let nx=drag.lx+(e.clientX-drag.x0)*drag.sc;nx=Math.max(0,Math.min(640-L.mm*PX/10,nx));if(Math.abs(nx-X0)<6)nx=X0;L.x=nx;upd()});
+  svg.addEventListener('pointerup',()=>{if(drag&&L.x===X0){sfx.ok();say(`পেন্সিলটি ${fmtLen(L.mm)} লম্বা`,`The pencil is ${fmtLen(L.mm)} long`)}drag=null});
+  $('#snap').onclick=()=>{L.x=X0;upd();sfx.ok();say(`পেন্সিলটি ${fmtLen(L.mm)} লম্বা`,`The pencil is ${fmtLen(L.mm)} long`)};
+  $('#newp').onclick=()=>{L.mm=rand(25,95);L.x=X0+rand(10,60);L.col=pick(['#ffb300','#e53935','#43a047','#1e88e5','#8e24aa']);upd()};
+  $('#zoom1').onclick=()=>{let s='<svg viewBox="0 0 650 140"><rect x="20" y="20" width="610" height="80" rx="8" fill="#fff3c4" stroke="#c49000" stroke-width="2"/>';for(let i=0;i<=10;i++){const x=25+i*60;s+=`<line x1="${x}" y1="20" x2="${x}" y2="${i%10===0?70:i===5?55:42}" stroke="#3e2723" stroke-width="${i%10?1.5:3}"/><text x="${x}" y="${i%10===0?92:66}" text-anchor="middle" font-size="${i%10===0?20:14}" font-weight="700">${i%10===0?n(i/10)+' '+t('সেমি','cm'):n(i)}</text>`}s+=`<text x="325" y="130" text-anchor="middle" font-size="16" fill="#c62828" font-weight="800">${t('১ সেমির ভেতরে ১০টি ছোট ঘর = ১০ মিলিমিটার','Inside 1 cm there are 10 small steps = 10 millimetres')}</text></svg>`;$('#zoomBox').innerHTML=s;say('১ সেন্টিমিটার সমান ১০ মিলিমিটার','1 centimetre equals 10 millimetres')};
+  upd();drawCmp();$('#cmpNew').onclick=drawCmp;
+}
+function drawCmp(){const a=rand(3,9),b=rand(2,9);const cols=['#e53935','#1e88e5'];let s=rulerSVG(150);s+=pencilSVG(X0,30,a*PX,cols[0])+pencilSVG(X0,90,b*PX,cols[1]);
+  s+=`<text x="${X0+a*PX+8}" y="47" font-size="16" font-weight="800" fill="${cols[0]}">${n(a)} ${t('সেমি','cm')}</text><text x="${X0+b*PX+8}" y="107" font-size="16" font-weight="800" fill="${cols[1]}">${n(b)} ${t('সেমি','cm')}</text>`;
+  $('#cmp').innerHTML=s;const d=Math.abs(a-b);
+  $('#cmpTxt').innerHTML=a===b?t('দুটো সমান লম্বা!','Both are the same length!'):t(`${a>b?'🔴 লাল':'🔵 নীল'} পেন্সিল ${n(d)} সেমি বেশি লম্বা (${n(Math.max(a,b))} − ${n(Math.min(a,b))} = ${n(d)})`,`The ${a>b?'🔴 red':'🔵 blue'} pencil is ${d} cm longer (${Math.max(a,b)} − ${Math.min(a,b)} = ${d})`)}
+
+/* ================= WEIGHT ================= */
+const ITEMS=[['🥭','আম','mango',300],['🍎','আপেল','apple',200],['🥚','ডিম','egg',50],['📕','বই','book',500],['🥔','আলুর ব্যাগ','bag of potatoes',1000],['🍍','আনারস','pineapple',1500],['🍉','তরমুজ','watermelon',2000],['🍌','কলার ছড়া','bunch of bananas',700]];
+const WTS=[1000,500,200,100,50];
+const fmtW=g=>{const kg=Math.floor(g/1000),r=g%1000;if(S.lang==='bn')return `${kg?n(kg)+' কেজি':''}${kg&&r?' ':''}${r||!kg?n(r)+' গ্রাম':''}`;return `${kg?kg+' kg':''}${kg&&r?' ':''}${r||!kg?r+' g':''}`};
+let WS={item:0,right:[]};
+function balanceSVG(lEmoji,rList,leftG,rightG,showTxt=true){const diff=rightG-leftG;const ang=Math.max(-18,Math.min(18,diff/Math.max(leftG,1)*25));const cx=325,cy=70,arm=190;
+  const rad=ang*Math.PI/180,lx=cx-arm*Math.cos(rad),ly=cy-arm*Math.sin(rad)*-1,rx=cx+arm*Math.cos(rad),ry=cy+arm*Math.sin(rad);
+  const ly2=cy-arm*Math.sin(rad);
+  const pan=(x,y,content)=>`<line x1="${x}" y1="${y}" x2="${x-55}" y2="${y+90}" stroke="#8d6e63" stroke-width="2"/><line x1="${x}" y1="${y}" x2="${x+55}" y2="${y+90}" stroke="#8d6e63" stroke-width="2"/><path d="M${x-70} ${y+90}Q${x} ${y+125} ${x+70} ${y+90}Z" fill="#bcaaa4" stroke="#6d4c41" stroke-width="2"/><g transform="translate(${x} ${y+80})">${content}</g>`;
+  let s=`<rect x="${cx-60}" y="300" width="120" height="16" rx="6" fill="#6d4c41"/><rect x="${cx-8}" y="${cy}" width="16" height="232" fill="#8d6e63"/>`;
+  s+=`<g><line x1="${cx-arm*Math.cos(rad)}" y1="${ly2}" x2="${rx}" y2="${ry}" stroke="#5d4037" stroke-width="10" stroke-linecap="round"/></g><circle cx="${cx}" cy="${cy}" r="12" fill="#ffb300" stroke="#5d4037" stroke-width="3"/>`;
+  s+=`<path d="M${cx} ${cy-30}l-8 18h16z" fill="#e53935"/><line x1="${cx}" y1="${cy}" x2="${cx+Math.sin(rad)*-0}" y2="${cy-28}" stroke="#e53935" stroke-width="2"/>`;
+  s+=pan(cx-arm*Math.cos(rad),ly2,`<text text-anchor="middle" font-size="48" y="-2">${lEmoji}</text>`);
+  const wtShapes=rList.map((g,i)=>{const w=g>=1000?44:g>=500?36:g>=200?30:g>=100?26:22;const x=(i%4)*34-51,y=-Math.floor(i/4)*26;return `<g transform="translate(${x} ${y})"><path d="M${-w/2+4} ${-w*.7}h${w-8}l4 ${w*.7}h${-w}z" fill="#90a4ae" stroke="#455a64"/><text text-anchor="middle" y="-4" font-size="9" font-weight="800" fill="#263238">${g>=1000?n(g/1000)+t('কে','kg'):n(g)+t('গ্রা','g')}</text></g>`}).join('');
+  s+=pan(rx,ry,wtShapes);
+  if(showTxt)s+=`<text x="${cx}" y="345" text-anchor="middle" font-size="20" font-weight="800" fill="${diff===0?'#2e7d32':'#5d4037'}">${diff===0?'✅ '+t('সমান সমান!','Balanced!'):diff>0?t('ডান দিক ভারী ⬇️','Right side is heavier ⬇️'):t('বাম দিক ভারী ⬇️','Left side is heavier ⬇️')}</text>`;
+  return `<svg viewBox="0 0 650 360">${s}</svg>`}
+function drawWt(){const p=$('#pane-wt');const it=ITEMS[WS.item];const R=WS.right.reduce((a,b)=>a+b,0);const bal=R===it[3];
+  p.innerHTML=`<div class="box lab"><h2 style="margin:0">⚖️ ${t('দাঁড়িপাল্লায় ওজন মাপি','Weigh with a balance')}</h2>
+   <p class="muted">${t(`বাজারের দাঁড়িপাল্লার মতো! বাম পাল্লায় ${it[1]}। ডান পাল্লায় বাটখারা দিয়ে দুই দিক সমান করো।`,`Like the market balance! The ${it[2]} is on the left. Add weights on the right until both sides are level.`)}</p>
+   ${balanceSVG(it[0],WS.right,it[3],R)}
+   <div class="reading">${t('ডান দিকে','Right side')}: ${fmtW(R)} ${bal?`<div class="big">${t(`${it[1]}-এর ওজন ${fmtW(it[3])}`,`The ${it[2]} weighs ${fmtW(it[3])}`)}</div>`:''}</div>
+   <div class="ctrl">${WTS.map(g=>`<button class="wt" data-g="${g}">${fmtW(g)}</button>`).join('')}<button id="wclr">↺ ${t('খালি করো','Empty')}</button></div>
+   <div class="ctrl">${ITEMS.map((x,i)=>`<button data-i="${i}" class="${i===WS.item?'on':''}" style="font-size:1.6rem">${x[0]}</button>`).join('')}</div></div>
+  <div class="box"><h2 style="margin:0 0 8px">🪜 ${t('ওজনের একক','Units of weight')}</h2><div class="ladder">
+   <div><span class="ex">🪶</span><b>${t('গ্রাম','gram')}</b><span>${t('হালকা জিনিসের জন্য। একটা ডিম প্রায় ৫০ গ্রাম।','For light things. An egg is about 50 g.')}</span></div>
+   <div><span class="ex">🥔</span><b>${t('কিলোগ্রাম','kilogram')}</b><span>${t('১০০০ গ্রাম = ১ কেজি। বাজারে চাল, আলু কেজিতে কেনা হয়।','1000 g = 1 kg. Rice and potatoes are sold by the kg.')}</span></div>
+   <div><span class="ex">🚚</span><b>${t('টন','tonne')}</b><span>${t('১০০০ কেজি = ১ টন। একটা হাতি প্রায় ৪–৫ টন!','1000 kg = 1 tonne. An elephant is about 4–5 tonnes!')}</span></div></div></div>`;
+  $$('#pane-wt [data-g]').forEach(b=>b.onclick=()=>{WS.right.push(+b.dataset.g);sfx.tap();const R2=WS.right.reduce((a,c)=>a+c,0);drawWt();if(R2===it[3]){sfx.win();say(`সমান! ${it[1]}-এর ওজন ${fmtW(it[3])}`,`Balanced! The ${it[2]} weighs ${fmtW(it[3])}`)}else if(R2>it[3])buddy(t('বেশি ভারী! একটা সরাও','Too heavy! Take one off'),'no')});
+  $('#wclr').onclick=()=>{WS.right=[];drawWt()};
+  $$('#pane-wt [data-i]').forEach(b=>b.onclick=()=>{WS.item=+b.dataset.i;WS.right=[];drawWt()});
+  const pans=$('#pane-wt svg');pans.onclick=e=>{if(WS.right.length){WS.right.pop();drawWt()}};
+}
+
+/* ================= LIQUID ================= */
+let LQ={ml:0,target:750};
+function jugSVG(ml,target){const H=260,top=40,bot=top+H,ml2y=v=>bot-v/1000*H*.9;let s=`<defs><clipPath id="jc"><path d="M200 ${top}L190 ${bot-10}Q190 ${bot} 200 ${bot}H400Q410 ${bot} 410 ${bot-10}L400 ${top}Z"/></clipPath></defs>`;
+  const wy=ml2y(Math.min(ml,1100));s+=`<g clip-path="url(#jc)"><rect x="180" y="${wy}" width="240" height="${bot-wy}" fill="#4fc3f7" opacity=".8"/><rect x="180" y="${wy}" width="240" height="6" fill="#b3e5fc"/></g>`;
+  s+=`<path d="M200 ${top}L190 ${bot-10}Q190 ${bot} 200 ${bot}H400Q410 ${bot} 410 ${bot-10}L400 ${top}Z" fill="rgba(255,255,255,.25)" stroke="#78909c" stroke-width="4"/><path d="M400 ${top+30}q60 10 50 70q-5 40-45 50" fill="none" stroke="#78909c" stroke-width="10" stroke-linecap="round"/><path d="M200 ${top}l-20 -14" stroke="#78909c" stroke-width="4"/>`;
+  for(let v=100;v<=1000;v+=100){const y=ml2y(v),big=v%250===0||v===1000;s+=`<line x1="200" y1="${y}" x2="${big?240:222}" y2="${y}" stroke="#37474f" stroke-width="${big?2.5:1.5}"/>`;if(v%250===0||v===500)s+=`<text x="246" y="${y+5}" font-size="14" font-weight="700" fill="#37474f">${v===1000?t('১ লিটার','1 L'):n(v)+' '+t('মিলি','ml')}</text>`}
+  if(target){const y=ml2y(target);s+=`<line x1="150" y1="${y}" x2="420" y2="${y}" stroke="#e53935" stroke-width="2" stroke-dasharray="6 4"/><text x="148" y="${y+5}" text-anchor="end" font-size="14" font-weight="800" fill="#e53935">🎯 ${n(target)} ${t('মিলি','ml')}</text>`}
+  return `<svg viewBox="0 0 520 320">${s}</svg>`}
+function drawLiq(){const p=$('#pane-liq');const done=LQ.ml===LQ.target;
+  p.innerHTML=`<div class="box lab"><h2 style="margin:0">🧴 ${t('মাপের জগে পানি মাপি','Measure water in a jug')}</h2><p class="muted">${t(`জগে ঠিক ${n(LQ.target)} মিলিলিটার পানি ভরো। গ্লাস = ২৫০ মিলি, কাপ = ১০০ মিলি, চামচ = ৫০ মিলি (বড় চামচ)।`,`Fill the jug with exactly ${LQ.target} ml. Glass = 250 ml, cup = 100 ml, ladle = 50 ml.`)}</p>
+   ${jugSVG(LQ.ml,LQ.target)}<div class="reading">${t('জগে আছে','In the jug')}: ${n(LQ.ml)} ${t('মিলি','ml')} ${done?`<div class="big">✅ ${t('একদম ঠিক!','Exactly right!')}</div>`:''}</div>
+   <div class="ctrl"><button data-v="250">🥛 ${t('গ্লাস','Glass')} ${n(250)}</button><button data-v="100">☕ ${t('কাপ','Cup')} ${n(100)}</button><button data-v="50">🥄 ${t('চামচ','Ladle')} ${n(50)}</button><button id="lclr">🫗 ${t('ফেলে দাও','Pour out')}</button><button id="lnew">🎯 ${t('নতুন লক্ষ্য','New target')}</button></div></div>
+  <div class="box"><h2 style="margin:0 0 8px">🪜 ${t('তরলের একক','Units of liquid')}</h2><div class="ladder">
+   <div><span class="ex">💧</span><b>${t('মিলিলিটার','millilitre')}</b><span>${t('অল্প তরল। এক চামচ ওষুধ ৫ মিলি।','Small amounts. A spoon of medicine is 5 ml.')}</span></div>
+   <div><span class="ex">🍶</span><b>${t('লিটার','litre')}</b><span>${t('১০০০ মিলি = ১ লিটার। ৪ গ্লাস পানি = ১ লিটার। বড় পানির বোতল ১ বা ২ লিটার।','1000 ml = 1 L. 4 glasses = 1 litre. Big water bottles hold 1 or 2 litres.')}</span></div></div></div>`;
+  $$('#pane-liq [data-v]').forEach(b=>b.onclick=()=>{LQ.ml+=+b.dataset.v;sfx.pop();if(LQ.ml===LQ.target){sfx.win();say(`একদম ঠিক! ${LQ.target} মিলিলিটার`,`Exactly ${LQ.target} millilitres`)}else if(LQ.ml>LQ.target){buddy(t('বেশি হয়ে গেছে!','Too much!'),'no');setTimeout(()=>{LQ.ml=0;drawLiq()},900)}drawLiq()});
+  $('#lclr').onclick=()=>{LQ.ml=0;drawLiq()};$('#lnew').onclick=()=>{LQ.target=pick([300,450,500,600,750,850,1000]);LQ.ml=0;drawLiq()};}
+
+/* ================= TOOLS ================= */
+const TOOLS=[['m-ruler','📏','স্কেল (রুলার)','Ruler','ছোট জিনিসের দৈর্ঘ্য','Length of small things','সেমি, মিমি','cm, mm'],['m-tape','🎗️','মাপার ফিতা','Tape measure','জামার মাপ, ঘরের দৈর্ঘ্য','Clothes, rooms','সেমি, মিটার, ইঞ্চি','cm, m, inch'],['m-meterstick','📐','মিটার স্কেল','Metre stick','বড় দৈর্ঘ্য','Longer lengths','মিটার','metre'],['m-balance','⚖️','দাঁড়িপাল্লা','Balance scale','বাজারে চাল, ডাল, মাছের ওজন','Weight of rice, lentils, fish at the market','কেজি, গ্রাম','kg, g'],['m-kitchen','🔢','ডিজিটাল ওজন মেশিন','Digital scale','সঠিক ওজন সংখ্যায় দেখায়','Shows exact weight in numbers','গ্রাম, কেজি','g, kg'],['m-jug','🫗','মাপের কাপ/জগ','Measuring jug','পানি, দুধ, তেল','Water, milk, oil','মিলি, লিটার','ml, L'],['m-cylinder','🧪','মাপার সিলিন্ডার','Measuring cylinder','বিজ্ঞানাগারে তরল','Liquids in a science lab','মিলি','ml'],['m-thermo','🌡️','থার্মোমিটার','Thermometer','জ্বর বা গরম-ঠান্ডা','Fever, hot and cold','ডিগ্রি সেলসিয়াস','°C'],['m-stopwatch','⏱️','স্টপওয়াচ','Stopwatch','দৌড়ের সময়','Time of a race','সেকেন্ড, মিনিট','seconds, minutes'],['m-caliper','🔧','স্লাইড ক্যালিপার্স','Calipers','খুব সরু জিনিসের মাপ','Very small widths','মিমি','mm']];
+function drawTools(){$('#pane-tools').innerHTML=`<p class="muted">${t('আসল মাপার যন্ত্রগুলো দেখতে এমন। কার্ডে চাপ দিলে শুনবে কী মাপে।','This is what real measuring tools look like. Tap a card to hear what it measures.')}</p><div class="cards">${TOOLS.map((x,i)=>`<button class="pcard" data-i="${i}"><img src="images/photos/${x[0]}.jpg" alt="" loading="lazy" onerror="this.outerHTML='<div style=&quot;height:120px;display:grid;place-items:center;font-size:64px;background:#fff3e0&quot;>${x[1]}</div>'"><div class="pc"><b>${x[1]} ${t(x[2],x[3])}</b><small>${t('কী মাপে','Measures')}: ${t(x[4],x[5])}</small><small>${t('একক','Unit')}: ${t(x[6],x[7])}</small></div></button>`).join('')}</div>`;
+  $$('#pane-tools [data-i]').forEach(b=>b.onclick=()=>{const x=TOOLS[b.dataset.i];say(`${x[2]}। এটা দিয়ে ${x[4]} মাপা হয়। একক ${x[6]}।`,`${x[3]}. It measures ${x[5]}. Unit: ${x[7]}.`)})}
+
+/* ================= QUIZ ================= */
+const numOpt=(a,lo,hi,ex)=>{const K=OPTN();const s=new Set([a]);(ex||[]).forEach(x=>{if(s.size<K&&x>=lo&&x!==a)s.add(x)});let g=0;while(s.size<K&&g++<500){const d=a+rand(-4,4);if(d>=lo&&d<=hi)s.add(d)}return shuffle([...s])};
+const QUIZ={
+ mlen:{ic:'📏',c:'#ff8f00',bn:'স্কেল পড়ি',en:'Read the ruler',make(st,api){const lv=Math.random()<.6;const mm=(lv&&!HARD())?rand(2,9)*10:rand(20,95);const opts=numOpt(mm,10,100,[mm+10,mm-10,mm+5,mm-5]);
+   choice(st,api,{bn:'পেন্সিলটি কত লম্বা?',en:'How long is the pencil?',visual:`<svg viewBox="0 0 650 190" style="width:100%">${rulerSVG()}${pencilSVG(X0,70,mm*PX/10,pick(['#ffb300','#e53935','#43a047','#1e88e5']))}</svg>`,options:opts,answer:mm,render:fmtLen,small:'1.2rem'})}},
+ mcmp:{ic:'↔️',c:'#1e88e5',bn:'কত বেশি লম্বা?',en:'How much longer?',make(st,api){let a=rand(3,9),b=rand(2,8);if(a===b)a++;const d=Math.abs(a-b);
+   choice(st,api,{bn:'লম্বা পেন্সিলটি ছোটটির চেয়ে কত সেমি বেশি?',en:'How many cm longer is the longer pencil?',visual:`<svg viewBox="0 0 650 230" style="width:100%">${rulerSVG(150)}${pencilSVG(X0,30,a*PX,'#e53935')}${pencilSVG(X0,90,b*PX,'#1e88e5')}</svg>`,options:numOpt(d,1,12,[d+1,d-1,a+b]),answer:d,render:v=>`${n(v)} ${t('সেমি','cm')}`})}},
+ munit:{ic:'🔁',c:'#6a1b9a',bn:'একক বদলাই',en:'Change units',make(st,api){const Qs=[[1,'সেমি','cm','মিমি','mm',10],[1,'মিটার','m','সেমি','cm',100],[1,'কিলোমিটার','km','মিটার','m',1000],[1,'কেজি','kg','গ্রাম','g',1000],[1,'লিটার','L','মিলি','ml',1000],[2,'সেমি','cm','মিমি','mm',10],[3,'মিটার','m','সেমি','cm',100],[2,'কেজি','kg','গ্রাম','g',1000],[2,'লিটার','L','মিলি','ml',1000],[5,'সেমি','cm','মিমি','mm',10]];
+   const q=pick(Qs);const ans=q[0]*q[5];const opts=shuffle([...new Set([ans,ans*10,ans/10,q[0]*(q[5]===1000?100:1000)])].filter(x=>x>=1)).slice(0,4);if(!opts.includes(ans))opts[0]=ans;
+   choice(st,api,{bn:`${n(q[0])} ${q[1]} = কত ${q[3]}?`,en:`${q[0]} ${q[2]} = how many ${q[4]}?`,visual:`<div class="bignum">${n(q[0])} ${t(q[1],q[2])} = ?</div>`,options:shuffle(opts),answer:ans,render:v=>`${n(v)} ${t(q[3],q[4])}`,small:'1.3rem'})}},
+ mheavy:{ic:'⚖️',c:'#5d4037',bn:'কোনটা ভারী?',en:'Which is heavier?',make(st,api){let a=pick(ITEMS),b=pick(ITEMS.filter(x=>x[3]!==a[3]));
+   choice(st,api,{bn:'দাঁড়িপাল্লা দেখো। কোনটা বেশি ভারী?',en:'Look at the balance. Which is heavier?',visual:balanceSVG(a[0],[],a[3],b[3],false).replace('</svg>',`<text x="515" y="150" text-anchor="middle" font-size="48">${b[0]}</text></svg>`),options:[a[0],b[0]],answer:a[3]>b[3]?a[0]:b[0],render:v=>`<span style="font-size:2.6rem">${v}</span>`,onRight:()=>say('যে দিক নিচে নামে, সেটা ভারী','The side that goes down is heavier')})}},
+ mbig:{ic:'🤔',c:'#00897b',bn:'কোনটা বেশি?',en:'Which is more?',make(st,api){const Qs=[[['১ মিটার','1 m'],['৯০ সেমি','90 cm'],0],[['৫০০ গ্রাম','500 g'],['১ কেজি','1 kg'],1],[['১ লিটার','1 L'],['৮০০ মিলি','800 ml'],0],[['২০ মিমি','20 mm'],['৩ সেমি','3 cm'],1],[['১৫০০ মিটার','1500 m'],['১ কিমি','1 km'],0],[['২৫০ মিলি','250 ml'],['১ লিটার','1 L'],1],[['২ কেজি','2 kg'],['১৫০০ গ্রাম','1500 g'],0],[['১০০ সেমি','100 cm'],['১ মিটার','1 m'],2]];
+   const q=pick(Qs);choice(st,api,{bn:'কোনটা বেশি? (সমানও হতে পারে)',en:'Which is more? (could be equal)',visual:'<div style="font-size:70px">🤔</div>',options:[0,1,2],answer:q[2],render:v=>v===2?t('দুটো সমান','Both equal'):t(...q[0+v]),small:'1.4rem'})}},
+ mtool:{ic:'🧰',c:'#c62828',bn:'কোন যন্ত্র?',en:'Which tool?',make(st,api){const Qs=[[3,'মাছের ওজন মাপতে কী লাগে?','What do we use to weigh fish?'],[7,'জ্বর মাপতে কী লাগে?','What measures a fever?'],[0,'পেন্সিলের দৈর্ঘ্য মাপতে কী লাগে?','What measures a pencil?'],[5,'১ লিটার দুধ মাপতে কী লাগে?','What measures 1 litre of milk?'],[1,'দর্জি জামার মাপ নেয় কী দিয়ে?','What does a tailor use to measure clothes?'],[8,'দৌড়ের সময় মাপতে কী লাগে?','What times a race?']];
+   const q=pick(Qs);const others=shuffle(TOOLS.map((_,i)=>i).filter(i=>i!==q[0])).slice(0,3);choice(st,api,{bn:q[1],en:q[2],options:shuffle([q[0],...others]),answer:q[0],render:v=>`<span style="font-size:2.2rem">${TOOLS[v][1]}</span><small>${t(TOOLS[v][2],TOOLS[v][3])}</small>`})}},
+};
+let T;const redraw=()=>{T.draw();drawLen();drawWt();drawLiq();drawTools();if(T.cur==='quiz')quizMenu(QUIZ,$('#quiz'))};
+chrome('মাপজোখের ল্যাব','Measuring Lab',()=>redraw());
+T=tabs([{id:'len',ic:'📏',bn:'দৈর্ঘ্য',en:'Length'},{id:'wt',ic:'⚖️',bn:'ওজন',en:'Weight'},{id:'liq',ic:'🧴',bn:'তরল',en:'Liquid'},{id:'tools',ic:'🧰',bn:'মাপার যন্ত্র',en:'Tools'},{id:'quiz',ic:'🎮',bn:'খেলা',en:'Games'}],id=>{if(id==='quiz')quizMenu(QUIZ,$('#quiz'))});
+drawLen();drawWt();drawLiq();drawTools();
+if(location.hash==='#quiz')T.go('quiz');
+</script>
+</body>
+</html>

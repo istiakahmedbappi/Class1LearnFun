@@ -80,13 +80,13 @@ const DIFF={easy:['সহজ','Easy',3],mid:['মাঝারি','Medium',4],ha
 const OPTN=()=>DIFF[S.diff||'mid'][2];const HARD=()=>S.diff==='hard';
 function quizMenu(QUIZ,box){box.innerHTML=`<div class="diffbar">${t('কঠিনতা','Difficulty')}: ${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" class="${(S.diff||'mid')===k?'on':''}">${k==='easy'?'🙂':k==='mid'?'😎':'🔥'} ${t(d[0],d[1])}</button>`).join('')}</div><div class="grid">${Object.entries(QUIZ).map(([id,g])=>{const s=S.games[id]||{best:0};return `<button class="card" style="--c:${g.c}" data-q="${id}"><span class="ic">${g.ic}</span><span class="nm">${t(g.bn,g.en)}</span><span class="st">${'⭐'.repeat(s.best||0)}${'☆'.repeat(3-(s.best||0))}</span></button>`}).join('')}</div>`;
   box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(QUIZ,b.dataset.q,box));box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;save();sfx.tap();quizMenu(QUIZ,box)})}
-function startQuiz(QUIZ,id,menuBox){if(Q)clearTimeout(Q.timer);Q={id,g:QUIZ[id],i:0,total:HARD()?10:8,score:0,res:[],QUIZ,menuBox};menuBox.innerHTML=`<div class="top" style="position:static"><button class="ibtn" id="qzBack">⬅️</button><div class="prog" id="qzProg"></div></div><div id="qzStage"></div>`;$('#qzBack').onclick=()=>{clearTimeout(Q.timer);hush();quizMenu(QUIZ,menuBox)};qNext()}
+function startQuiz(QUIZ,id,menuBox){if(Q)clearTimeout(Q.timer);Q={id,g:QUIZ[id],i:0,total:HARD()?10:8,score:0,res:[],QUIZ,menuBox};menuBox.innerHTML=`<div class="top" style="position:static"><button class="ibtn" id="qzBack">⬅️</button><div class="prog" id="qzProg"></div></div><div id="qzStage"></div>`;gameClock(menuBox.querySelector('.top'));$('#qzBack').onclick=()=>{clearTimeout(Q.timer);hush();quizMenu(QUIZ,menuBox)};qNext()}
 function qNext(){if(Q.i>=Q.total)return qFinish();Q.first=true;Q.busy=false;$('#qzProg').innerHTML=Array.from({length:Q.total},(_,i)=>`<i class="${i<Q.i?(Q.res[i]?'d':'x'):i===Q.i?'c':''}"></i>`).join('');
   const api={ok(){if(Q.busy)return;Q.busy=true;sfx.ok();cheer();if(Q.first)Q.score++;Q.res[Q.i]=Q.first;Q.timer=setTimeout(()=>{Q.i++;qNext()},1600)},bad(m){Q.first=false;sfx.bad();oops(m)}};
   Q.g.make($('#qzStage'),api)}
-function qFinish(){const sc=Q.score,stars=sc>=Q.total-1?3:sc>=Q.total-3?2:1;const st=S.games[Q.id]||(S.games[Q.id]={best:0,level:1,plays:0});st.plays=(st.plays||0)+1;st.best=Math.max(st.best||0,stars);S.stars+=stars;save();sfx.win();confetti();
+function qFinish(){stopClock();const sc=Q.score,stars=sc>=Q.total-1?3:sc>=Q.total-3?2:1;const st=S.games[Q.id]||(S.games[Q.id]={best:0,level:1,plays:0});st.plays=(st.plays||0)+1;st.best=Math.max(st.best||0,stars);S.stars+=stars;save();sfx.win();confetti();
   const nm=PLAYER?' '+PLAYER:'';const ttl=(stars===3?t('অসাধারণ','Amazing'):stars===2?t('খুব ভালো','Very good'):t('ভালো চেষ্টা','Good try'))+nm+'!';
-  $('#qzStage').innerHTML=`<div class="center"><svg viewBox="0 0 120 120" style="width:110px">${TIGER}</svg><h1>${ttl}</h1><div class="bigstars">${[1,2,3].map(i=>`<span style="animation-delay:${i*.2}s">${i<=stars?'⭐':'☆'}</span>`).join('')}</div><p>${t(`${n(Q.total)}টির মধ্যে ${n(sc)}টি প্রথমবারেই ঠিক!`,`${sc} of ${Q.total} right on the first try!`)}</p><div class="btnrow"><button class="bbtn g" id="qzAgain">${t('🔁 আবার খেলি','🔁 Play again')}</button><button class="bbtn" id="qzMenu2">${t('🎮 অন্য খেলা','🎮 Other games')}</button></div></div>`;
+  $('#qzStage').innerHTML=`<div class="center"><svg viewBox="0 0 120 120" style="width:110px">${TIGER}</svg><h1>${ttl}</h1><div class="bigstars">${[1,2,3].map(i=>`<span style="animation-delay:${i*.2}s">${i<=stars?'⭐':'☆'}</span>`).join('')}</div><p>${t(`${n(Q.total)}টির মধ্যে ${n(sc)}টি প্রথমবারেই ঠিক!`,`${sc} of ${Q.total} right on the first try!`)}<br>⏱️ ${timeTaken()}</p><div class="btnrow"><button class="bbtn g" id="qzAgain">${t('🔁 আবার খেলি','🔁 Play again')}</button><button class="bbtn" id="qzMenu2">${t('🎮 অন্য খেলা','🎮 Other games')}</button></div></div>`;
   $('#qzProg').innerHTML='';say(ttl,ttl);$('#qzAgain').onclick=()=>startQuiz(Q.QUIZ,Q.id,Q.menuBox);$('#qzMenu2').onclick=()=>quizMenu(Q.QUIZ,Q.menuBox)}
 
 /* page chrome: top bar with home, title, language */
@@ -101,6 +101,12 @@ const withOpts=(ans,pool)=>shuffle([ans,...shuffle(pool.filter(x=>String(x)!==St
 function credit(){if($('#credit'))return;const f=document.createElement('footer');f.id='credit';f.className='credit-foot';f.innerHTML=`${t('তৈরি করেছেন','Developed by')} <b>Istiak Ahmed Bappi</b> · <a href="mailto:istiakbappi@gmail.com">istiakbappi@gmail.com</a>`;document.body.appendChild(f)}
 document.addEventListener('DOMContentLoaded',credit);
 
+/* game clock: shows how long the current game has been running */
+let GCLK=null,GSEC=0;
+function gameClock(host){clearInterval(GCLK);if(!host)return;host.querySelectorAll('.gclock').forEach(x=>x.remove());const el=document.createElement('div');el.className='pill gclock';host.appendChild(el);const t0=Date.now();
+  const f=()=>{if(!el.isConnected){clearInterval(GCLK);return}GSEC=Math.floor((Date.now()-t0)/1000);el.textContent='⏱️ '+n(Math.floor(GSEC/60))+':'+n(String(GSEC%60).padStart(2,'0'))};f();GCLK=setInterval(f,1000)}
+const stopClock=()=>clearInterval(GCLK);
+const timeTaken=()=>t(`সময় লেগেছে ${n(Math.floor(GSEC/60))} মিনিট ${n(GSEC%60)} সেকেন্ড`,`Time taken: ${Math.floor(GSEC/60)} min ${GSEC%60} sec`);
 /* play timer: counts today's play time on every page; friendly break warning after 15 minutes */
 (function(){const day=new Date().toISOString().slice(0,10),K='lwf-time:'+day,KW='lwf-warn:'+day;
  let sec=+localStorage.getItem(K)||0;const LIMIT=15*60;

@@ -410,16 +410,16 @@ function renderStickers(){const got=Math.floor(S.stars/5);$('#starPill2').textCo
 
 /* ---------- engine ---------- */
 let G=null;
-function stopGame(){if(G)clearTimeout(G.timer);hush()}
+function stopGame(){if(G)clearTimeout(G.timer);stopClock();hush()}
 const gs=id=>{const s=S.games[id]||(S.games[id]={best:0,level:1,plays:0});if(!s.unlocked)s.unlocked=Math.max(1,s.level||1);return s};
 function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
-function startGame(id,lv){stopGame();const st=gs(id);if(lv)st.level=lv;save();G={id,g:GAMES[id],i:0,total:st.level>=4?10:8,score:0,first:true,res:[],level:st.level};show('game');$('#gLevel').textContent=`${w('level')} ${n(G.level)} · ${t(...LVNAME[G.level-1])}`;nextQ()}
+function startGame(id,lv){stopGame();const st=gs(id);if(lv)st.level=lv;save();G={id,g:GAMES[id],i:0,total:st.level>=4?10:8,score:0,first:true,res:[],level:st.level};show('game');$('#gLevel').textContent=`${w('level')} ${n(G.level)} · ${t(...LVNAME[G.level-1])}`;gameClock($('#gLevel').parentNode);nextQ()}
 function renderProg(){$('#prog').innerHTML=Array.from({length:G.total},(_,i)=>`<i class="${i<G.i?(G.res[i]?'d':'x'):i===G.i?'c':''}"></i>`).join('')}
 function nextQ(){if(G.i>=G.total)return finish();G.first=true;G.busy=false;renderProg();const st=$('#stage');st.innerHTML='';
   const api={ok(){if(G.busy)return;G.busy=true;sfx.ok();cheer();if(G.first)G.score++;G.res[G.i]=G.first;G.timer=setTimeout(()=>{G.i++;nextQ()},1500)},
              bad(msg){G.first=false;sfx.bad();oops(msg)}};
   G.g.make(st,G.level,api)}
-function finish(){
+function finish(){stopClock();
   const sc=G.score,stars=sc>=G.total-1?3:sc>=G.total-3?2:1,st=gs(G.id),before=Math.floor(S.stars/5);
   S.stars+=stars;st.plays++;st.best=Math.max(st.best,stars);
   let lvMsg='';if(sc>=G.total-1&&st.level<5){const nl=st.level+1;if(nl>st.unlocked){st.unlocked=nl;lvMsg=t(` নতুন ধাপ ${n(nl)} (${LVNAME[nl-1][0]}) খুলে গেছে! 🔓`,` Level ${nl} (${LVNAME[nl-1][1]}) unlocked! 🔓`)}st.level=nl}else if(sc<=Math.floor(G.total/3)&&st.level>1){st.level--}
@@ -427,7 +427,7 @@ function finish(){
   const nm=PLAYER?' '+PLAYER:'';
   $('#rTitle').textContent=(stars===3?t('অসাধারণ','Amazing'):stars===2?t('খুব ভালো','Very good'):t('ভালো চেষ্টা','Good try'))+nm+'!';
   $('#rStars').innerHTML=[1,2,3].map(i=>`<span style="animation-delay:${i*.2}s">${i<=stars?'⭐':'☆'}</span>`).join('');
-  $('#rMsg').textContent=t(`${n(G.total)}টির মধ্যে ${n(sc)}টি প্রথমবারেই ঠিক!`,`${sc} of ${G.total} right on the first try!`)+lvMsg;
+  $('#rMsg').textContent=t(`${n(G.total)}টির মধ্যে ${n(sc)}টি প্রথমবারেই ঠিক!`,`${sc} of ${G.total} right on the first try!`)+' ⏱️ '+timeTaken()+'.'+lvMsg;
   const after=Math.floor(S.stars/5);
   $('#rSticker').innerHTML=after>before&&after<=STK.length?`<div class="newstk">${t('নতুন স্টিকার পেয়েছ!','New sticker!')}<b>${STK[after-1][0]}</b>${t(STK[after-1][1],STK[after-1][2])}</div>`:'';
   say(`${$('#rTitle').textContent} তুমি ${stars}টি তারা পেয়েছ`,`${$('#rTitle').textContent} You got ${stars} stars`);

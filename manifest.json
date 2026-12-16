@@ -1,7 +1,7 @@
 {
-  "name": "Ayatastic! with Baghu",
-  "short_name": "Ayatastic",
-  "description": "Ayatastic! with Baghu: Class 1 learning games in Bangla and English. Works offline.",
+  "name": "Class1LearnFun",
+  "short_name": "Class1LearnFun",
+  "description": "Class1LearnFun: free Class 1 learning games in Bangla and English. Works offline, no ads, no login.",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

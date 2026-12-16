@@ -4,9 +4,9 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
 <meta name="theme-color" content="#ff9800">
-<meta name="description" content="Ayatastic! with Baghu - Class 1 learning games in Bangla and English. Works offline. Developed by Istiak Ahmed Bappi.">
+<meta name="description" content="Class1LearnFun - Class 1 learning games in Bangla and English. Works offline. Developed by Istiak Ahmed Bappi.">
 <meta name="author" content="Istiak Ahmed Bappi">
-<title>Ayatastic! with Baghu · আয়াতাস্টিক</title>
+<title>Class1LearnFun · খেলতে খেলতে শিখি</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="images/icon-192.png">
 <link rel="apple-touch-icon" href="images/icon-192.png">
@@ -25,7 +25,7 @@
     <button class="ibtn" id="vocBtn" aria-label="voice">🗣️</button>
     <div class="lang"><button data-l="bn">বাংলা</button><button data-l="en">EN</button></div>
   </div>
-  <div class="brand"><img src="images/ayatastic.jpg" alt="Ayatastic! with Baghu"><span data-t="brand"></span><small data-t="brandS"></small></div>
+  <div class="brand"><img src="images/logo.jpg" alt="Class1LearnFun"><span data-t="brand"></span><small data-t="brandS"></small></div>
   <div class="hero">
     <svg viewBox="0 0 120 120" id="tigerTpl" aria-hidden="true">
       <circle cx="26" cy="28" r="17" fill="#ef6c00"/><circle cx="94" cy="28" r="17" fill="#ef6c00"/>
@@ -119,7 +119,7 @@ const tiger=$('#tigerTpl').innerHTML;$$('.tigerUse').forEach(s=>s.innerHTML=tige
 const W={
  hero:['চলো খেলি, চলো শিখি!','Let\'s play and learn!'],
  heroP:['আমি বাঘু। খেলো, তারা জেতো, স্টিকার নাও!','I am Baghu the tiger. Win stars and collect stickers!'],
- brand:['আয়াতাস্টিক! বাঘুর সাথে','Ayatastic! with Baghu'],brandS:['শিখি · হাসি · এগিয়ে যাই!','Learn · Laugh · Level Up!'],about:['আমাদের কথা','About us'],
+ brand:['Class1LearnFun','Class1LearnFun'],brandS:['শিখি · খেলি · বড় হই!','Learn · Play · Grow!'],about:['আমাদের কথা','About us'],
  random:['আজকের খেলা','Surprise game'],stickers:['স্টিকার খাতা','Sticker book'],parents:['অভিভাবক কোণ','Parents corner'],
  offline:['ইন্টারনেট ছাড়াই চলে · Class 1 · বাংলা + English','Works without internet · Class 1 · Bangla + English'],
  secNum:['🔢 সংখ্যা ও গণিত','🔢 Numbers & Maths'],secLife:['🕐 সময়, টাকা ও চারপাশ','🕐 Time, Money & World'],secLang:['🔤 আকার ও বর্ণ','🔤 Shapes & Letters'],
@@ -492,18 +492,57 @@ $('#playerBtn').onclick=()=>playerSheet(false);
 $('#qRandom').onclick=()=>{const id=pick(Object.keys(GAMES));startGame(id)};
 $('#qStickers').onclick=()=>{renderStickers();show('stickers')};
 $('#qParents').onclick=()=>{renderParents();show('parents')};
-$('#qAbout').onclick=()=>{renderAbout();show('about');say('আয়াতাস্টিকে তোমাকে স্বাগতম!','Welcome to Ayatastic!')};
-function renderAbout(){$('#aboutBox').innerHTML=t(`
- <div class="abhero"><img src="images/ayatastic.jpg" alt=""><div><h2>আয়াতাস্টিক! বাঘুর সাথে</h2><p>শিখি · হাসি · এগিয়ে যাই! এখানে বাঘু নিজেই মাস্টার, আর পড়া মানেই খেলা!</p></div></div>
- <div class="abcard m"><h3>🎯 আমাদের লক্ষ্য (মিশন)</h3><p>বাংলাদেশের প্রতিটি শিশু যেন খেলতে খেলতে, হাসতে হাসতে শিখতে পারে: গুনতে, যোগ-বিয়োগ করতে, টাকার হিসাব করতে, সময় দেখতে, আর নিজের দেশ ও পৃথিবীকে চিনতে। বিনা খরচে, ইন্টারনেট ছাড়াই, বাংলা আর ইংরেজি দুই ভাষায়।</p></div>
- <div class="abcard v"><h3>🌈 আমাদের স্বপ্ন (ভিশন)</h3><p>প্রতিটি ঘরে একটি আনন্দের পাঠশালা, যেখানে ভুল করলে কেউ বকে না, বরং বলে "আবার চেষ্টা করো বন্ধু!" আমরা চাই প্রতিটি শিশু বড় হোক আত্মবিশ্বাসী, কৌতূহলী আর দেশকে ভালোবেসে।</p></div>
- <div class="abcard b"><h3>💡 আমরা যা বিশ্বাস করি</h3><ul><li>শেখা মানেই আনন্দ।</li><li>ভুল মানে শেখার আরেকটা সুযোগ।</li><li>দিনে ১০–১৫ মিনিটই যথেষ্ট, মোবাইলে আসক্তি নয়।</li><li>বাস্তব জীবনের সাথে মিলিয়ে শেখা: দোকান, ঘড়ি, স্কেল।</li></ul></div>
- <div class="abcard d"><h3>👨‍💻 নির্মাতার কথা</h3><p>এই অ্যাপটি বানিয়েছেন <b>Istiak Ahmed Bappi</b>। তিনি চান আমাদের শিশুরা মোবাইলে শুধু কার্টুন না দেখে, খেলার ছলে কিছু শিখুক। আয়াতাস্টিকের প্রতিটি খেলা ক্লাস ১-এর বইয়ের সাথে মিলিয়ে বানানো।</p><p>কোনো পরামর্শ থাকলে লিখুন: <a href="mailto:istiakbappi@gmail.com">istiakbappi@gmail.com</a></p></div>`,`
- <div class="abhero"><img src="images/ayatastic.jpg" alt=""><div><h2>Ayatastic! with Baghu</h2><p>Learn · Laugh · Level Up! Baghu the tiger is the teacher, and every lesson is a game!</p></div></div>
- <div class="abcard m"><h3>🎯 Our mission</h3><p>Every child in Bangladesh should be able to learn while playing and laughing: counting, adding and taking away, handling money, telling the time, and knowing their country and the world. Free, without internet, in Bangla and English.</p></div>
- <div class="abcard v"><h3>🌈 Our vision</h3><p>A happy little school in every home, where nobody scolds a mistake but says "Try again, friend!" We want every child to grow up confident, curious and loving their country.</p></div>
- <div class="abcard b"><h3>💡 What we believe</h3><ul><li>Learning should be fun.</li><li>A mistake is another chance to learn.</li><li>10–15 minutes a day is enough. No screen addiction.</li><li>Learn with real life: the shop, the clock, the ruler.</li></ul></div>
- <div class="abcard d"><h3>👨‍💻 About the maker</h3><p>This app was made by <b>Istiak Ahmed Bappi</b>, who wants our children to learn something through play instead of only watching cartoons on the phone. Every game follows the Class 1 textbook.</p><p>Ideas or feedback: <a href="mailto:istiakbappi@gmail.com">istiakbappi@gmail.com</a></p></div>`)}
+$('#qAbout').onclick=()=>{renderAbout();show('about');say('Class1LearnFun-এ তোমাকে স্বাগতম!','Welcome to Class1LearnFun!')};
+function renderAbout(){const apps=`<ul class="ablist"><li>⚡ <b>বিদ্যুতের হিসাব (Biddyuter Hisab)</b>: ${t('বাংলাদেশের জন্য বিদ্যুৎ বিল ও সোলার ক্যালকুলেটর','an electricity bill and solar calculator for Bangladesh')} · <a href="https://istiakahmedbappi.github.io/Biddyuter-Hisab/" target="_blank" rel="noopener">istiakahmedbappi.github.io/Biddyuter-Hisab</a></li><li>📚 <b>Class1LearnFun</b>: ${t('ক্লাস ১-এর শিশুদের জন্য মজার, ফ্রি শেখা','fun, free learning for Class 1 children')} · <a href="https://github.com/istiakahmedbappi/Class1LearnFun" target="_blank" rel="noopener">github.com/istiakahmedbappi/Class1LearnFun</a></li></ul>`;
+ const books=`<ul class="ablist"><li>📘 Claude AI : শুরু থেকে দক্ষতা</li><li>📘 ছাদে সূর্যের আলো</li><li>📘 শ্রেণিকক্ষে কৃত্রিম বুদ্ধিমত্তা: নিজে শিখুন, নিরাপদে শেখান ${t('(শিক্ষকদের জন্য AI গাইড)','(an AI guide for teachers)')}</li></ul>`;
+ const mail=`<a href="mailto:istiakbappi@gmail.com">istiakbappi@gmail.com</a>`;
+ $('#aboutBox').innerHTML=t(`
+ <div class="abhero"><img src="images/logo.jpg" alt=""><div><h2>Class1LearnFun</h2><p>শিখি · খেলি · বড় হই! বাঘুর সাথে ক্লাস ১-এর মজার পাঠশালা।</p></div></div>
+ <div class="abcard v"><h3>💛 কেন Class1LearnFun বানালাম</h3>
+  <p>আমি ইশতিয়াক আহমেদ বাপ্পি: একজন বাবা, ইলেকট্রিক্যাল ইঞ্জিনিয়ার আর ডেভেলপার।</p>
+  <p>ছেলেকে পড়াতে বসে বারবার সমস্যায় পড়তাম। ও খুব তাড়াতাড়ি বিরক্ত হয়ে যেত, পড়াটা যেন একটা কাজের বোঝা। সাহায্য খুঁজতে গিয়ে দেখলাম, বাংলাদেশের শিশুদের জন্য বানানো জিনিস খুবই কম। ভালো অ্যাপগুলোর বেশিরভাগই টাকা দিয়ে কিনতে হয়, শুধু ইংরেজিতে, নয়তো বিজ্ঞাপনে ভরা। অনেকগুলো আমাদের ক্লাস ১-এর বইও মানে না।</p>
+  <p>তাই ঠিক করলাম, নিজেই একটা বানাব।</p>
+  <p>Class1LearnFun ক্লাস ১-এর সিলেবাসকে ১৪টি মজার খেলায় বদলে দিয়েছে: সংখ্যা, গণিত, সময়, টাকা, আকার আর বর্ণ। প্রতিটি প্রশ্ন বাংলা আর ইংরেজিতে, আর অ্যাপ প্রশ্ন পড়েও শোনায়। ভুল উত্তরে কখনো শাস্তি নেই। শুধু বলে "আবার চেষ্টা করো", আর মজা চলতেই থাকে।</p>
+  <p>কিন্তু শেখা শুধু বইয়ে থেমে থাকা উচিত না। <b>জ্ঞানের জগৎ</b> কোণে শিশুরা ঘুরে ঘুরে সাধারণ জ্ঞান বাড়ায়:</p>
+  <ul class="ablist"><li>🌍 পৃথিবী: মানচিত্র, দেশ আর তাদের রাজধানী</li><li>🇧🇩 আমাদের বাংলাদেশ: মুক্তিযুদ্ধ, জাতীয় দিবস, দর্শনীয় স্থান আর গর্বের মানুষেরা</li><li>💵 মুদ্রা: বিভিন্ন দেশের টাকা আর সেগুলো দেখতে কেমন</li><li>📏 মাপজোখের ল্যাব: সেন্টিমিটার, মিলিমিটার, কেজি আর লিটার, যেমন রোজকার জীবনে লাগে</li></ul>
+  <p>প্রতিটি বিষয়ে সহজ, মাঝারি আর কঠিন কুইজ আছে, যাতে প্রতিটি শিশু ছোট থেকে শুরু করে আত্মবিশ্বাস নিয়ে এগোতে পারে।</p>
+  <p>এটি ফ্রি, ইন্টারনেট ছাড়াই চলে, কোনো বিজ্ঞাপন নেই, লগইনও লাগে না। শহর হোক বা গ্রাম, সাধারণ একটা ফোন থাকলেই যেকোনো শিশু এটা ব্যবহার করতে পারে।</p>
+  <p>আমার আশা খুব সহজ: বাংলাদেশের প্রতিটি শিশু যেন নিজের ভাষায় আনন্দ নিয়ে শিখতে পারে, আর আমাদের দেশ ও পৃথিবী নিয়ে কৌতূহলী হয়ে বড় হয়, বাবা-মাকে টাকা দিতে বা দুশ্চিন্তা করতে না হয়।</p>
+  <p class="sign">ছোট্ট শিক্ষার্থীদের জন্য ভালোবাসা নিয়ে,<br><b>ইশতিয়াক আহমেদ বাপ্পি</b><br>📧 ${mail}</p></div>
+ <div class="abcard m"><h3>🎯 আমাদের লক্ষ্য (মিশন)</h3><p>বাংলাদেশের প্রতিটি শিশু যেন খেলতে খেলতে, হাসতে হাসতে শিখতে পারে, বিনা খরচে, ইন্টারনেট ছাড়াই, বাংলা আর ইংরেজি দুই ভাষায়।</p></div>
+ <div class="abcard b"><h3>🌈 আমাদের স্বপ্ন (ভিশন)</h3><p>প্রতিটি ঘরে একটি আনন্দের পাঠশালা, যেখানে ভুল করলে কেউ বকে না, বরং বলে "আবার চেষ্টা করো বন্ধু!" প্রতিটি শিশু বড় হোক আত্মবিশ্বাসী, কৌতূহলী আর দেশকে ভালোবেসে।</p></div>
+ <div class="abcard d"><h3>👨‍💻 নির্মাতার পরিচয়</h3>
+  <p class="abname"><b>Istiak Ahmed Bappi</b><br><small>বাবা · ইলেকট্রিক্যাল ইঞ্জিনিয়ার · ডেটা অ্যানালিস্ট · লেখক</small></p>
+  <p>হাই! আমি ইশতিয়াক, বাংলাদেশ থেকে। নিজের ছেলেকে পড়াতে গিয়ে দেখলাম আমাদের শিশুদের জন্য ফ্রি, বাংলা-বান্ধব শেখার অ্যাপ কত কম। তাই Class1LearnFun বানিয়েছি।</p>
+  <h4>আমার কাজ</h4><p>প্রায় দশ বছর ধরে বাংলাদেশের ইউটিলিটি খাতে কাজ করছি। রোজকার সমস্যা সমাধানে ডেটা আর AI ব্যবহার করতে খুব ভালোবাসি।</p>
+  <h4>আমার পড়াশোনা</h4><ul class="ablist"><li>🎓 ইলেকট্রিক্যাল অ্যান্ড ইলেকট্রনিক ইঞ্জিনিয়ারিং-এ বিএসসি, সাউথইস্ট ইউনিভার্সিটি</li><li>🎓 সাপ্লাই চেইন ম্যানেজমেন্টে এক্সিকিউটিভ এমবিএ, ইউনিভার্সিটি অব এশিয়া প্যাসিফিক</li><li>🎓 ডেটা সায়েন্স অ্যান্ড বিজনেস অ্যানালিটিক্সে প্রফেশনাল ডিপ্লোমা, BCET</li></ul>
+  <h4>আমার বই</h4>${books}
+  <h4>আমার অন্য অ্যাপ</h4>${apps}
+  <h4>আমার বিশ্বাস</h4><p>ভালো শিক্ষা হওয়া উচিত ফ্রি, আনন্দের আর আমাদের নিজের ভাষায়, বাংলাদেশের প্রতিটি শিশুর জন্য।</p>
+  <p>📧 যোগাযোগ: ${mail}<br>কোনো আইডিয়া, মতামত বা সমস্যা জানাতে চান? শুনতে খুব ভালো লাগবে।</p></div>`,`
+ <div class="abhero"><img src="images/logo.jpg" alt=""><div><h2>Class1LearnFun</h2><p>Learn · Play · Grow! A fun Class 1 school with Baghu the tiger.</p></div></div>
+ <div class="abcard v"><h3>💛 Why I Made Class1LearnFun</h3>
+  <p>I'm Istiak Ahmed Bappi, a father, an electrical engineer and a developer.</p>
+  <p>When I sat down to teach my son, I kept running into problems. He got bored fast. Lessons felt like a chore. And when I looked for help, I found very little made for Bangladeshi children. Most good learning apps are paid, English-only, or full of ads, and many don't follow our own Class 1 book.</p>
+  <p>So I decided to build one myself.</p>
+  <p>Class1LearnFun turns the Class 1 syllabus into 14 playful games covering numbers, maths, time, money, shapes and letters. Every question is in Bangla and English, and the app can read questions aloud. A wrong answer never punishes a child. It just says "try again" and keeps the fun going.</p>
+  <p>But learning shouldn't stop at the textbook. In the <b>World of Knowledge</b> corner, children build their general knowledge as they explore:</p>
+  <ul class="ablist"><li>🌍 The world: maps, countries and their capitals</li><li>🇧🇩 Our Bangladesh: the Liberation War, national days, famous places and proud people</li><li>💵 Currency: the money of different countries and how it looks</li><li>📏 Measuring Lab: centimetres, millimetres, kilograms and litres, as used in everyday life</li></ul>
+  <p>Each topic has Easy, Medium and Hard quizzes, so every child can start small and grow with confidence.</p>
+  <p>It is free, works offline, and has no ads and no login. Any child with a basic phone can use it, whether they live in a city or a village.</p>
+  <p>My hope is simple: that every child in Bangladesh can learn happily, in their own language, and grow up curious about our country and the world, without a parent having to pay or worry.</p>
+  <p class="sign">With love for our little learners,<br><b>Istiak Ahmed Bappi</b><br>📧 ${mail}</p></div>
+ <div class="abcard m"><h3>🎯 Our mission</h3><p>Every child in Bangladesh should be able to learn while playing and laughing. Free, without internet, in Bangla and English.</p></div>
+ <div class="abcard b"><h3>🌈 Our vision</h3><p>A happy little school in every home, where nobody scolds a mistake but says "Try again, friend!" Every child should grow up confident, curious and loving their country.</p></div>
+ <div class="abcard d"><h3>👨‍💻 About the Developer</h3>
+  <p class="abname"><b>Istiak Ahmed Bappi</b><br><small>Father · Electrical Engineer · Data Analyst · Author</small></p>
+  <p>Hi! I'm Istiak, from Bangladesh. I built Class1LearnFun after trying to teach my own son and seeing how few free, Bangla-friendly learning apps there are for our children.</p>
+  <h4>My work</h4><p>I've worked in Bangladesh's utility sector for almost ten years. I also love using data and AI to solve everyday problems.</p>
+  <h4>My studies</h4><ul class="ablist"><li>🎓 BSc in Electrical &amp; Electronic Engineering, Southeast University</li><li>🎓 Executive MBA in Supply Chain Management, University of Asia Pacific</li><li>🎓 Professional Diploma in Data Science &amp; Business Analytics, BCET</li></ul>
+  <h4>My books</h4>${books}
+  <h4>My other apps</h4>${apps}
+  <h4>My belief</h4><p>Good learning should be free, joyful and in our own language, for every child in Bangladesh.</p>
+  <p>📧 Contact: ${mail}<br>Ideas, feedback or a bug to report? I'd love to hear from you.</p></div>`)}
 $$('[data-home]').forEach(b=>b.onclick=()=>{renderHome();show('home')});
 $('#backBtn').onclick=()=>{stopGame();renderHome();show('home')};
 $('#homeBtn').onclick=()=>{renderHome();show('home')};

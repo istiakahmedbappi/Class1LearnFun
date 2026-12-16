@@ -34,7 +34,7 @@ jobs:
         run: |
           npm init -y >/dev/null
           npm install @capacitor/core@7 @capacitor/cli@7 @capacitor/android@7 @capacitor-community/text-to-speech@6 @capacitor/assets@3
-          npx cap init "Ayatastic" com.istiak.ayatastic --web-dir www
+          npx cap init "Class1LearnFun" com.istiak.class1learnfun --web-dir www
           npx cap add android
           npx capacitor-assets generate --android --iconBackgroundColor '#00a4fd' --splashBackgroundColor '#00a4fd' || echo "icon generation skipped"
           npx cap sync android
@@ -44,17 +44,17 @@ jobs:
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug --no-daemon
-          cp app/build/outputs/apk/debug/app-debug.apk ../../Ayatastic.apk
+          cp app/build/outputs/apk/debug/app-debug.apk ../../Class1LearnFun.apk
 
       - uses: actions/upload-artifact@v4
         with:
-          name: Ayatastic-apk
-          path: Ayatastic.apk
+          name: Class1LearnFun-apk
+          path: Class1LearnFun.apk
 
       - name: Publish the APK as a release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ github.run_number }}
-          name: Ayatastic Android v${{ github.run_number }}
-          body: Download Ayatastic.apk below and open it on an Android phone to install.
-          files: Ayatastic.apk
+          name: Class1LearnFun Android v${{ github.run_number }}
+          body: Download Class1LearnFun.apk below and open it on an Android phone to install.
+          files: Class1LearnFun.apk

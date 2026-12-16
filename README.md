@@ -1,6 +1,6 @@
-# Ayatastic! with Baghu (Class 1)
+# Class1LearnFun
 
-Learn · Laugh · Level Up! Bangla + English learning games for Class 1. Works offline. Developed by Istiak Ahmed Bappi.
+Learn · Play · Grow! Bangla + English learning games for Class 1. Works offline. Developed by Istiak Ahmed Bappi.
 
 (Formerly "Learn with Fun".)
 
@@ -55,4 +55,4 @@ Learn · Laugh · Level Up! Bangla + English learning games for Class 1. Works o
 
 ## Android app
 
-Every push to `main` builds an Android app with GitHub Actions (Capacitor). Get `Ayatastic.apk` from the **Releases** page, copy it to an Android phone and open it to install (allow "install unknown apps" once).
+Every push to `main` builds an Android app with GitHub Actions (Capacitor). Get `Class1LearnFun.apk` from the **Releases** page, copy it to an Android phone and open it to install (allow "install unknown apps" once).

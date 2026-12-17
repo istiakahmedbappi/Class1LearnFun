@@ -100,6 +100,19 @@ const withOpts=(ans,pool)=>shuffle([ans,...shuffle(pool.filter(x=>String(x)!==St
 /* developer credit */
 function credit(){if($('#credit'))return;const f=document.createElement('footer');f.id='credit';f.className='credit-foot';f.innerHTML=`${t('তৈরি করেছেন','Developed by')} <b>Istiak Ahmed Bappi</b> · <a href="mailto:istiakbappi@gmail.com">istiakbappi@gmail.com</a>`;document.body.appendChild(f)}
 document.addEventListener('DOMContentLoaded',credit);
+/* visit counter (abacus.jasoncameron.dev: free, no sign-up, sends no personal data) */
+(function(){const NS='class1learnfun',API='https://abacus.jasoncameron.dev/';
+ const get=k=>fetch(API+'get/'+NS+'/'+k).then(r=>r.ok?r.json():{value:0}).then(j=>j.value||0);
+ const hit=k=>fetch(API+'hit/'+NS+'/'+k).then(r=>r.json()).then(j=>j.value||0);
+ function paint(v,u){const txt=t(`👀 মোট ${n(v)} বার খেলা হয়েছে · 👨‍👩‍👧 ${n(u)} জন ব্যবহারকারী`,`👀 Played ${v} times · 👨‍👩‍👧 ${u} users`);
+  document.querySelectorAll('.visitCount').forEach(e=>{e.textContent=txt;e.style.display=''})}
+ function run(){if(!navigator.onLine)return;let f=document.getElementById('credit');
+  if(f&&!f.querySelector('.visitCount')){const d=document.createElement('div');d.className='visitCount';d.style.display='none';f.appendChild(d)}
+  const first=!localStorage.getItem('lwf-counted'),sess=!sessionStorage.getItem('lwf-visit');
+  Promise.all([sess?hit('visits'):get('visits'),first?hit('users'):get('users')]).then(([v,u])=>{
+   if(sess)sessionStorage.setItem('lwf-visit','1');if(first)localStorage.setItem('lwf-counted','1');
+   localStorage.setItem('lwf-vc',JSON.stringify([v,u]));paint(v,u)}).catch(()=>{const c=JSON.parse(localStorage.getItem('lwf-vc')||'null');if(c)paint(c[0],c[1])})}
+ document.addEventListener('DOMContentLoaded',()=>setTimeout(run,300))})();
 
 /* game clock: shows how long the current game has been running */
 let GCLK=null,GSEC=0;

@@ -273,3 +273,6 @@ body{background:radial-gradient(1200px 600px at 10% -10%,#ffe0b2 0,transparent 6
 .prog{min-width:0;flex-wrap:wrap;row-gap:4px}
 .gclock{flex:none;padding:7px 10px}
 @media (max-width:430px){.prog i{width:10px;height:10px}.prog{gap:3px}#gLevel{font-size:.8rem;padding:7px 9px}.gclock{font-size:.85rem;padding:6px 8px}}
+
+.visitCount{margin-top:6px;font-weight:600;color:#6d4c41}
+.vpill{display:inline-block;margin:6px auto 0;background:#fff;border-radius:999px;padding:4px 14px;font-size:.9rem;font-weight:700;color:#5d4037;box-shadow:0 3px 0 rgba(0,0,0,.08)}

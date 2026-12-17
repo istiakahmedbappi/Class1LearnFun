@@ -106,12 +106,14 @@ document.addEventListener('DOMContentLoaded',credit);
  const hit=k=>fetch(API+'hit/'+NS+'/'+k).then(r=>r.json()).then(j=>j.value||0);
  function paint(v,u){const txt=t(`👀 মোট ${n(v)} বার খেলা হয়েছে · 👨‍👩‍👧 ${n(u)} জন ব্যবহারকারী`,`👀 Played ${v} times · 👨‍👩‍👧 ${u} users`);
   document.querySelectorAll('.visitCount').forEach(e=>{e.textContent=txt;e.style.display=''})}
- function run(){if(!navigator.onLine)return;let f=document.getElementById('credit');
-  if(f&&!f.querySelector('.visitCount')){const d=document.createElement('div');d.className='visitCount';d.style.display='none';f.appendChild(d)}
+ function msg(x){document.querySelectorAll('.visitCount').forEach(e=>{e.textContent=x;e.style.display=''})}
+ function run(){let f=document.getElementById('credit');
+  if(f&&!f.querySelector('.visitCount')){const d=document.createElement('div');d.className='visitCount';f.appendChild(d)}
+  const c0=JSON.parse(localStorage.getItem('lwf-vc')||'null');if(c0)paint(c0[0],c0[1]);else msg(t('👀 ভিজিট গোনা হচ্ছে…','👀 Counting visits…'));
   const first=!localStorage.getItem('lwf-counted'),sess=!sessionStorage.getItem('lwf-visit');
   Promise.all([sess?hit('visits'):get('visits'),first?hit('users'):get('users')]).then(([v,u])=>{
    if(sess)sessionStorage.setItem('lwf-visit','1');if(first)localStorage.setItem('lwf-counted','1');
-   localStorage.setItem('lwf-vc',JSON.stringify([v,u]));paint(v,u)}).catch(()=>{const c=JSON.parse(localStorage.getItem('lwf-vc')||'null');if(c)paint(c[0],c[1])})}
+   localStorage.setItem('lwf-vc',JSON.stringify([v,u]));paint(v,u)}).catch(()=>{if(!c0)msg(t('👀 ইন্টারনেট চালু থাকলে ভিজিট সংখ্যা দেখা যাবে','👀 Connect to the internet to see visits'))})}
  document.addEventListener('DOMContentLoaded',()=>setTimeout(run,300))})();
 
 /* game clock: shows how long the current game has been running */

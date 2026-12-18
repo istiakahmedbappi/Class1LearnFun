@@ -214,12 +214,12 @@ function openStory(i){const s=STORIES[i],p=$('#pane-story');setLog('abc:st-'+i,[
  $('#stQ').onclick=()=>{stopRead();storyQuiz(i)}}
 function hl(j,w){$$('.book p').forEach((el,k)=>{el.classList.toggle('now',k===j);el.querySelectorAll('.w').forEach((x,m)=>x.classList.toggle('now',k===j&&m===w))});const el=$$('.book p')[j];if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
 function speakOne(txt,lang,onWord){return new Promise(res=>{if(!S.voice){setTimeout(res,txt.length*70);return}const N=NTTS();
-  if(N){N.speak({text:cleanSpeech(txt,lang),lang:lang==='bn'?'bn-BD':'en-US',rate:lang==='bn'?.85:.9}).then(res,res);return}
+  if(N){N.speak({text:cleanSpeech(txt,lang),lang:lang==='bn'?'bn-BD':'en-US',rate:lang==='bn'?.85:.9}).then(res,()=>{if(lang==='bn')BN_NATIVE_OK=false;res()});return}
   if(!('speechSynthesis' in window)){setTimeout(res,txt.length*70);return}
   const v=bestVoice(lang);const u=new SpeechSynthesisUtterance(txt);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='bn'?'bn-BD':'en-US';u.rate=lang==='bn'?.8:.85;
   u.onboundary=e=>{if(e.name==='word'||e.name===undefined){const before=txt.slice(0,e.charIndex);onWord&&onWord(before.split(' ').length-1)}};u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
 async function readStory(s){hush();RD={on:true,id:Date.now()};const my=RD.id;$('#stPlay').textContent='⏹ '+t('থামাও','Stop');
- let lang=S.lang;if(lang==='bn'&&!hasBnVoice())lang='en';const L=lang==='bn'?0:1;
+ let lang=S.lang;if(lang==='bn'&&(!hasBnVoice()||(NTTS()&&!BN_NATIVE_OK)))lang='en';const L=lang==='bn'?0:1;
  for(let j=0;j<s.s.length;j++){if(RD.id!==my||!RD.on)return;hl(j,0);await speakOne(s.s[j][L],lang,w=>{if(RD.id===my&&S.lang===lang)hl(j,w)});await new Promise(r=>setTimeout(r,250))}
  if(RD.id===my){hl(-1);await speakOne(s.m[L],lang);RD.on=false;const b=$('#stPlay');if(b)b.textContent='▶️ '+t('আবার শোনো','Listen again')}}
 function stopRead(){RD.on=false;RD.id=0;hush();const b=$('#stPlay');if(b)b.textContent='▶️ '+t('পড়ে শোনাও','Read to me');$$('.book p').forEach(el=>el.classList.remove('now'))}

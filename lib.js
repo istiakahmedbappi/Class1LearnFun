@@ -39,10 +39,27 @@ function cleanSpeech(txt,lang){let s=String(txt).replace(/<[^>]+>/g,' ').replace
 let SAYQ=false;
 const NTTS=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;
 let nttsQ=Promise.resolve();
-function say(bn,en,opt={}){if(!S.voice)return;const N=NTTS();if(N){const lang=opt.lang||S.lang;const txt=cleanSpeech(lang==='bn'?bn:en,lang);if(!SAYQ){try{N.stop()}catch(e){}nttsQ=Promise.resolve()}nttsQ=nttsQ.then(()=>N.speak({text:txt,lang:lang==='bn'?'bn-BD':'en-US',rate:opt.rate||(lang==='bn'?.85:.9),pitch:opt.pitch||1,volume:1}).catch(()=>{}));return}
-  if(!('speechSynthesis' in window))return;try{if(!SAYQ)speechSynthesis.cancel();let lang=opt.lang||S.lang,txt=lang==='bn'?bn:en;let v=bestVoice(lang);if(lang==='bn'&&!v){lang='en';txt=en;v=bestVoice('en')}
-  txt=cleanSpeech(txt,lang);const parts=txt.split(/(?<=[।.!?])\s+/).filter(x=>x.trim());
-  parts.forEach(pt=>{const u=new SpeechSynthesisUtterance(pt);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='bn'?'bn-BD':'en-US';u.rate=opt.rate||(lang==='bn'?.78:.82);u.pitch=opt.pitch||1;u.volume=1;speechSynthesis.speak(u)})}catch(e){}}
+let BN_NATIVE_OK=true;
+function say(bn,en,opt={}){if(!S.voice)return;const N=NTTS();
+  if(N){let lang=opt.lang||S.lang;if(lang==='bn'&&!BN_NATIVE_OK)lang='en';const txtBn=cleanSpeech(bn,'bn'),txtEn=cleanSpeech(en,'en');const rate=opt.rate||(lang==='bn'?.85:.9),pitch=opt.pitch||1;
+    if(!SAYQ){try{N.stop()}catch(e){}nttsQ=Promise.resolve()}
+    const en1=()=>N.speak({text:txtEn,lang:'en-US',rate,pitch,volume:1}).catch(()=>N.speak({text:txtEn,rate,pitch,volume:1}).catch(()=>{}));
+    nttsQ=nttsQ.then(()=>lang==='bn'?N.speak({text:txtBn,lang:'bn-BD',rate,pitch,volume:1}).catch(()=>N.speak({text:txtBn,lang:'bn-IN',rate,pitch,volume:1})).catch(()=>{BN_NATIVE_OK=false;return en1()}):en1());return}
+  if(!('speechSynthesis' in window))return;
+  try{const ss=speechSynthesis;let lang=opt.lang||S.lang,txt=lang==='bn'?bn:en;if(!voices.length)loadV();let v=bestVoice(lang);if(lang==='bn'&&!v){lang='en';txt=en;v=bestVoice('en')}
+  txt=cleanSpeech(txt,lang);const parts=txt.split(/(?<=[।.!?])\s+/).filter(x=>x.trim());if(!parts.length)return;
+  const mk=(pt,voice)=>{const u=new SpeechSynthesisUtterance(pt);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang=lang==='bn'?'bn-BD':'en-US';u.rate=opt.rate||(lang==='bn'?.78:.82);u.pitch=opt.pitch||1;u.volume=1;
+    /* a voice that fails (e.g. an online voice with no internet): try again with a local voice */
+    u.onerror=e=>{if(voice&&e.error!=='interrupted'&&e.error!=='canceled'){const loc=voices.find(x=>x.localService&&x.lang.toLowerCase().startsWith(lang))||null;if(loc!==voice)ss.speak(mk(pt,loc))}};return u};
+  const go=()=>{try{ss.resume()}catch(e){}parts.forEach(pt=>ss.speak(mk(pt,v)))};
+  /* Chrome can drop a speak() that comes right after cancel(), so wait a moment */
+  if(!SAYQ&&(ss.speaking||ss.pending)){ss.cancel();setTimeout(go,80)}else go()}catch(e){}}
+/* browsers only allow speech after the first tap: unlock it then */
+(function(){const unlock=()=>{try{if('speechSynthesis' in window&&!NTTS()){loadV();const u=new SpeechSynthesisUtterance(' ');u.volume=0;speechSynthesis.speak(u);speechSynthesis.resume()}}catch(e){}
+  document.removeEventListener('pointerdown',unlock,true);document.removeEventListener('keydown',unlock,true)};
+  document.addEventListener('pointerdown',unlock,true);document.addEventListener('keydown',unlock,true);
+  /* Chrome on Windows sometimes gets stuck in a paused state */
+  setInterval(()=>{try{if('speechSynthesis' in window&&!speechSynthesis.speaking)speechSynthesis.resume()}catch(e){}},5000)})();
 function hush(){try{const N=NTTS();if(N)N.stop();else speechSynthesis.cancel()}catch(e){}}
 
 /* feedback */

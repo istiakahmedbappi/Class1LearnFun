@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#006a4e">
+<title>বাংলাদেশের মানচিত্র ধাঁধা · Bangladesh Map Puzzle</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.pzbar{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin:6px 0 8px}
+.pzbar button{background:#fff;border-radius:999px;padding:7px 12px;font-weight:700;box-shadow:var(--sh);font-size:.9rem}
+.pzbar button.on{background:#006a4e;color:#fff}
+.pzinfo{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:4px 2px 8px;font-weight:800}
+.pzinfo .prog{flex:1;height:12px;background:#e0e0e0;border-radius:8px;overflow:hidden}
+.pzinfo .prog i{display:block;height:100%;width:0;background:linear-gradient(90deg,#43a047,#c0ca33);transition:width .4s}
+.pzinfo button{background:#fff;border-radius:12px;padding:6px 10px;font-weight:700;box-shadow:var(--sh)}
+.pz{display:flex;gap:8px;align-items:flex-start}
+.pieces{width:118px;flex-shrink:0;max-height:76vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:2px 4px 2px 0;touch-action:pan-y}
+.piece{display:flex;align-items:center;gap:6px;background:#fff;border-radius:12px;padding:5px 6px;box-shadow:var(--sh);cursor:grab;user-select:none;-webkit-user-select:none;touch-action:none;border:2px solid transparent;font-weight:700;font-size:.88rem;line-height:1.1}
+.piece svg{width:34px;height:34px;flex-shrink:0}
+.piece.sel{border-color:#ff9800;background:#fff3e0}
+.piece.bad{animation:shk .45s}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.board{flex:1;min-width:0;background:linear-gradient(#e3f2fd,#bbdefb);border-radius:18px;box-shadow:var(--sh);padding:6px;position:relative}
+.board svg{width:100%;height:auto;display:block;touch-action:none}
+.slot{fill:#fff;fill-opacity:.55;stroke:#90a4ae;stroke-width:1.2;transition:fill .3s}
+.slot.other{fill:#cfd8dc;fill-opacity:.9}
+.slot.done{fill-opacity:1;stroke:#fff;stroke-width:1.4}
+.slot.hint{animation:hint 1s 3}
+@keyframes hint{50%{fill:#ffeb3b;fill-opacity:1}}
+.lbl{font:700 11px 'Hind Siliguri',sans-serif;fill:#263238;text-anchor:middle;pointer-events:none;paint-order:stroke;stroke:#fff;stroke-width:3px}
+.ghost{position:fixed;z-index:9999;pointer-events:none;opacity:.85;filter:drop-shadow(0 6px 8px rgba(0,0,0,.35))}
+.win{text-align:center;background:#fff;border-radius:18px;padding:14px;box-shadow:var(--sh);margin-top:10px}
+.tip{font-size:.85rem;color:#6d4c41;text-align:center;margin:4px 0}
+@media (max-width:420px){.pieces{width:100px}.piece{font-size:.8rem}.piece svg{width:28px;height:28px}}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div class="pzbar" id="modes"></div>
+  <div class="pzinfo"><span id="cnt"></span><div class="prog"><i id="pb"></i></div><button id="hintBtn">💡</button><button id="resetBtn">🔄</button></div>
+  <p class="tip" id="tip"></p>
+  <div class="pz"><div class="pieces" id="pieces"></div><div class="board"><svg id="map"></svg></div></div>
+  <div id="winBox"></div>
+</div>
+<script src="data/bdmap.js"></script>
+<script src="lib.js"></script>
+<script>
+const M=window.BDMAP;M.dist.forEach(d=>{d.dv=d.dv.normalize('NFC');d.bn=d.bn.normalize('NFC')});const NS='http://www.w3.org/2000/svg';
+const COL={'ঢাকা':'#ef5350','চট্টগ্রাম':'#42a5f5','খুলনা':'#66bb6a','রাজশাহী':'#ffa726','রংপুর':'#ab47bc','বরিশাল':'#26c6da','সিলেট':'#ec407a','ময়মনসিংহ':'#8d6e63'};
+const DIVS=['ঢাকা','চট্টগ্রাম','খুলনা','রাজশাহী','রংপুর','বরিশাল','সিলেট','ময়মনসিংহ'];
+const DIVEN={'ঢাকা':'Dhaka','চট্টগ্রাম':'Chattogram','খুলনা':'Khulna','রাজশাহী':'Rajshahi','রংপুর':'Rangpur','বরিশাল':'Barishal','সিলেট':'Sylhet','ময়মনসিংহ':'Mymensingh'};
+let mode=localStorage.getItem('lwf-pz-mode')||'ঢাকা',placed=new Set(),sel=null,tries=0,mistakes=0;
+const map=$('#map');map.setAttribute('viewBox',`0 0 ${M.w} ${M.h}`);
+const nm=d=>t(d.bn,d.en);
+function bbox(d){const big=d.d.split('M').filter(Boolean).sort((a,b)=>b.length-a.length)[0];const nums=big.match(/-?[\d.]+/g).map(Number);let x0=1e9,y0=1e9,x1=-1e9,y1=-1e9;for(let i=0;i<nums.length;i+=2){x0=Math.min(x0,nums[i]);x1=Math.max(x1,nums[i]);y0=Math.min(y0,nums[i+1]);y1=Math.max(y1,nums[i+1])}return[x0,y0,x1-x0,y1-y0]}
+M.dist.forEach(d=>d.bb=bbox(d));
+const inMode=d=>mode==='all'||d.dv===mode;
+function drawModes(){$('#modes').innerHTML=[['all',t('পুরো দেশ (৬৪)','Whole country (64)')],...DIVS.map(v=>[v,t(v+' বিভাগ',DIVEN[v])])].map(([k,l])=>`<button data-m="${k}" class="${k===mode?'on':''}">${l}</button>`).join('');
+ $('#modes').querySelectorAll('button').forEach(b=>b.onclick=()=>{mode=b.dataset.m;localStorage.setItem('lwf-pz-mode',mode);start()})}
+function drawMap(){map.innerHTML='';M.dist.forEach((d,i)=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d.d);p.dataset.i=i;
+  p.setAttribute('class','slot'+(inMode(d)?'':' other')+(placed.has(i)?' done':''));if(placed.has(i))p.style.fill=COL[d.dv];map.appendChild(p)});
+ M.dist.forEach((d,i)=>{if(placed.has(i)){const tx=document.createElementNS(NS,'text');tx.setAttribute('x',d.cx);tx.setAttribute('y',d.cy+4);tx.setAttribute('class','lbl');tx.textContent=nm(d);map.appendChild(tx)}})}
+function pieceSvg(d){const[x,y,w,h]=d.bb,s=Math.max(w,h);return `<svg viewBox="${x-(s-w)/2-2} ${y-(s-h)/2-2} ${s+4} ${s+4}"><path d="${d.d}" fill="${COL[d.dv]}" stroke="#fff" stroke-width="${s/30}"/></svg>`}
+function drawPieces(){const left=M.dist.map((d,i)=>i).filter(i=>inMode(M.dist[i])&&!placed.has(i));
+ $('#pieces').innerHTML=shuffle(left).map(i=>`<div class="piece" data-i="${i}">${pieceSvg(M.dist[i])}<span>${nm(M.dist[i])}</span></div>`).join('');
+ $('#pieces').querySelectorAll('.piece').forEach(el=>el.addEventListener('pointerdown',e=>grab(e,el)))}
+function status(){const tot=M.dist.filter(inMode).length,dn=[...placed].filter(i=>inMode(M.dist[i])).length;
+ $('#cnt').textContent=`${n(dn)} / ${n(tot)}`;$('#pb').style.width=(dn/tot*100)+'%';
+ $('#tip').textContent=t('বাম পাশ থেকে জেলাটা টেনে মানচিত্রে ঠিক জায়গায় বসাও। অথবা জেলায় ছুঁয়ে, তারপর মানচিত্রে ছোঁও।','Drag a district from the left onto its place on the map, or tap it and then tap the map.');
+ if(dn===tot)win()}
+function start(){placed=new Set();sel=null;tries=0;mistakes=0;$('#winBox').innerHTML='';drawModes();drawMap();drawPieces();status();gameClock($('.pzinfo'))}
+// map coordinate from screen point
+function toMap(x,y){const pt=map.createSVGPoint();pt.x=x;pt.y=y;return pt.matrixTransform(map.getScreenCTM().inverse())}
+function slotAt(x,y){const el=document.elementsFromPoint(x,y).find(e=>e.classList&&e.classList.contains('slot'));return el?+el.dataset.i:-1}
+function tryPlace(i,x,y){const d=M.dist[i];const s=slotAt(x,y);const p=toMap(x,y);const dist=Math.hypot(p.x-d.cx,p.y-d.cy);
+ if(s===i||(s<0&&dist<22)||dist<10){placed.add(i);sfx.ok();tries++;say(d.bn,d.en);setTimeout(()=>cheer(),500);sel=null;drawMap();
+   const el=map.querySelector(`path[data-i="${i}"]`);if(el)burstAt(el);
+   const pc=$(`#pieces .piece[data-i="${i}"]`);if(pc)pc.remove();status();return true}
+ if(map.getBoundingClientRect().left<=x&&x<=map.getBoundingClientRect().right){mistakes++;sfx.bad();
+   const other=s>=0?M.dist[s]:null;oops(other?t(`এটা ${other.bn}`,`That is ${other.en}`):'');
+   const pc=$(`#pieces .piece[data-i="${i}"]`);if(pc){pc.classList.remove('bad');void pc.offsetWidth;pc.classList.add('bad')}}
+ return false}
+let drag=null;
+function grab(e,el){e.preventDefault();const i=+el.dataset.i,d=M.dist[i];
+ $('#pieces').querySelectorAll('.piece').forEach(p=>p.classList.toggle('sel',p===el));sel=i;say(d.bn,d.en);
+ const r=map.getBoundingClientRect(),k=r.width/M.w,[bx,by,bw,bh]=d.bb;
+ const g=document.createElement('div');g.className='ghost';g.innerHTML=`<svg width="${Math.max(bw*k,30)}" height="${Math.max(bh*k,30)}" viewBox="${bx} ${by} ${bw} ${bh}"><path d="${d.d}" fill="${COL[d.dv]}" stroke="#fff" stroke-width="${1/k}"/></svg>`;
+ g.style.display='none';document.body.appendChild(g);
+ const offx=(d.cx-bx)*k,offy=(d.cy-by)*k;let moved=false;const sx=e.clientX,sy=e.clientY;
+ const mv=ev=>{if(Math.hypot(ev.clientX-sx,ev.clientY-sy)>6)moved=true;if(!moved)return;g.style.display='block';g.style.left=(ev.clientX-offx)+'px';g.style.top=(ev.clientY-offy-30)+'px'};
+ const up=ev=>{window.removeEventListener('pointermove',mv);window.removeEventListener('pointerup',up);g.remove();
+   if(moved)tryPlace(i,ev.clientX,ev.clientY-30)};
+ window.addEventListener('pointermove',mv);window.addEventListener('pointerup',up)}
+map.addEventListener('click',e=>{if(sel==null)return;tryPlace(sel,e.clientX,e.clientY)});
+$('#hintBtn').onclick=()=>{let i=sel;if(i==null){const f=$('#pieces .piece');if(!f)return;i=+f.dataset.i;f.classList.add('sel');sel=i}
+ const el=map.querySelector(`path[data-i="${i}"]`);if(!el)return;el.classList.remove('hint');void el.getBoundingClientRect();el.classList.add('hint');el.scrollIntoView({block:'nearest'});
+ say(`${M.dist[i].bn} এখানে, হলুদ জায়গায়`,`${M.dist[i].en} goes here, on the yellow place`)};
+$('#resetBtn').onclick=start;
+function win(){stopClock();const tot=M.dist.filter(inMode).length,stars=mistakes<=tot*0.15?3:mistakes<=tot*0.5?2:1;
+ S.stars+=stars;save();confetti();sfx.win&&sfx.win();
+ const name=mode==='all'?t('পুরো বাংলাদেশের','the whole of Bangladesh'):t(mode+' বিভাগের',DIVEN[mode]+' division');
+ say(`অসাধারণ ${who()}! তুমি ${name} মানচিত্র মিলিয়ে ফেলেছ!`,`Amazing ${who()}! You completed ${name}!`);
+ $('#winBox').innerHTML=`<div class="win"><div style="font-size:2rem">${'⭐'.repeat(stars)}</div><h2 style="margin:4px 0">${t('অসাধারণ','Amazing')} ${who()}!</h2><p>${t(`তুমি ${name} মানচিত্র মিলিয়ে ফেলেছ!`,`You completed the map of ${name}!`)}<br>${timeTaken()}</p>
+  <div class="pzbar">${mode!=='all'?`<button id="nextDiv" class="on">${t('পরের বিভাগ ➡️','Next division ➡️')}</button>`:''}<button id="again">${t('আবার খেলি 🔄','Play again 🔄')}</button></div></div>`;
+ $('#again').onclick=start;const nx=$('#nextDiv');if(nx)nx.onclick=()=>{const k=DIVS.indexOf(mode);mode=k<DIVS.length-1?DIVS[k+1]:'all';localStorage.setItem('lwf-pz-mode',mode);start();scrollTo(0,0)};
+ $('#winBox').scrollIntoView({behavior:'smooth'})}
+chrome('মানচিত্র ধাঁধা','Map Puzzle',()=>{drawModes();drawMap();drawPieces();status()});
+start();
+</script>
+<p style="text-align:center;font-size:11px;opacity:.6;margin:16px 8px">Map data: geoBoundaries (CC BY 4.0) via bangladesh-geojson</p>
+</body>
+</html>

@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#5e35b1">
+<title>শেখার জায়গা · Learning Corner</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.lgrp{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:12px;margin:12px 0}
+.lgrp h2{margin:0 0 8px;font-size:1.15rem;display:flex;align-items:center;gap:8px}
+.lch{display:flex;align-items:center;gap:10px;background:#faf5ff;border-radius:14px;padding:9px 10px;margin:7px 0;text-decoration:none;color:inherit;border:2px solid transparent}
+.lch:hover{border-color:#e53935}
+.lch .yt{width:40px;height:28px;border-radius:8px;background:#e53935;color:#fff;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.lch b{display:block;font-size:1rem}.lch span{font-size:.85rem;color:#5d4037}
+.lnote{font-size:.9rem;background:#fff8e1;border-radius:12px;padding:8px 10px;margin-top:8px;color:#4e342e}
+.ltip{font-size:.85rem;text-align:center;color:#6d4c41;margin:6px 0}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <p class="ltip" id="tip"></p>
+  <div id="list"></div>
+</div>
+<script src="lib.js"></script>
+<script>
+const G=[
+ {ic:'🔬',bn:'বিজ্ঞান ও প্রকৃতি',en:'Science and Nature',c:[
+  ['SciShow Kids','@SciShowKids','বাচ্চাদের সহজ Science ব্যাখ্যা','Simple science for kids'],
+  ['National Geographic Kids','@natgeokids','প্রাণী আর প্রকৃতির আসল ভিডিও','Real videos of animals and nature'],
+  ['Peekaboo Kidz (Dr Binocs Show)','@Peekaboo_Kidz','Dr Binocs-এর মজার Science','Fun science with Dr Binocs'],
+  ['Mark Rober','@MarkRober','দারুণ Experiment আর Invention','Amazing experiments and inventions'],
+  ['Wild Kratts','@WildKratts','প্রাণীজগতের Adventure Cartoon','Animal adventure cartoon']],
+  note:['"কেন এমন হয়?" এই কৌতূহলটা বাচ্চার ভেতরে এই Channel-গুলোই জাগিয়ে দেয়। Mark Rober দেখলে বড়রাও আটকে যায়।','These channels spark the "why does this happen?" curiosity. Even grown-ups get hooked on Mark Rober.']},
+ {ic:'💻',bn:'কোডিং ও কম্পিউটার সায়েন্স',en:'Coding and Computer Science',c:[
+  ['Code.org','@codeorg','বাচ্চাদের Coding শেখার শুরু','Where kids start coding'],
+  ['The Coding Train','@TheCodingTrain','মজার ছলে Creative Coding','Creative coding made fun'],
+  ['freeCodeCamp','@freecodecamp','ফ্রি Full Coding কোর্স','Free full coding courses'],
+  ['Bro Code','@BroCodez','সহজ ভাষায় Programming Tutorial','Programming tutorials in simple words'],
+  ['Programming with Mosh','@programmingwithmosh','গুছানো Professional Coding কোর্স','Well-organised professional courses']],
+  note:['এখন থেকেই Coding-এর বেসিক শিখলে ভবিষ্যতে সেটা বাচ্চার সবচেয়ে বড় Skill হতে পারে। Code.org দিয়ে শুরু করুন, তারপর ধীরে ধীরে বাকিগুলোতে যান।','Coding basics learned now can become a child\'s biggest skill later. Start with Code.org, then move on to the others.']},
+ {ic:'🎨',bn:'সাধারণ জ্ঞান ও সৃজনশীলতা',en:'General Knowledge and Creative Skills',c:[
+  ['TED-Ed','@TEDEd','ছোট Animation-এ নতুন Idea','New ideas in short animations'],
+  ['Crash Course','@crashcourse','দ্রুত সব বিষয়ের ক্লাস','Quick classes on every subject'],
+  ['Art for Kids Hub','@artforkidshub','Step by step Drawing শেখা','Step-by-step drawing'],
+  ['TheDadLab','@TheDadLab','ঘরোয়া জিনিসে Science Experiment','Science experiments with things at home'],
+  ['Sesame Street','@SesameStreet','ছোটদের Learning আর বন্ধুত্ব','Learning and friendship for little ones']],
+  note:['Drawing, ছোট ছোট Experiment আর নতুন নতুন বিষয় জানার জন্য এই Channel-গুলো দারুণ কাজ করে।','Great for drawing, small experiments and discovering new things.']}];
+function draw(){$('#tip').textContent=t('👨‍👩‍👧 বড়দের সাথে বসে দেখো। লিংকে চাপ দিলে YouTube খুলবে (ইন্টারনেট লাগবে)।','👨‍👩‍👧 Watch together with a grown-up. Links open YouTube (needs internet).');
+ $('#list').innerHTML=G.map(g=>`<div class="lgrp"><h2>${g.ic} ${t(g.bn,g.en)}</h2>${g.c.map(c=>`<a class="lch" href="https://www.youtube.com/${c[1]}" target="_blank" rel="noopener"><div class="yt">▶</div><div><b>${c[0]}</b><span>${t(c[2],c[3])}</span></div></a>`).join('')}<div class="lnote">💡 ${t(...g.note)}</div></div>`).join('')}
+chrome('শেখার জায়গা','Learning Corner',draw);draw();
+</script>
+</body>
+</html>

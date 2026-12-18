@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#37474f">
+<title>অগ্রগতির রিপোর্ট · Progress Report</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.rcard{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:14px;margin:0 0 12px}
+.rcard h3{margin:0 0 8px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-bottom:12px}
+.kpi{background:#fff;border-radius:18px;box-shadow:var(--sh);padding:12px;text-align:center}
+.kpi b{display:block;font-size:1.6rem}
+.kpi span{color:var(--muted);font-weight:700;font-size:.85rem}
+.week{display:flex;align-items:flex-end;gap:8px;height:150px;padding-top:10px}
+.week div{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;font-size:.75rem;font-weight:700;color:var(--muted)}
+.week i{display:block;width:100%;max-width:40px;background:linear-gradient(#66bb6a,#2e7d32);border-radius:8px 8px 0 0;min-height:3px}
+.week i.today{background:linear-gradient(#ffb74d,#ef6c00)}
+.week em{font-style:normal;color:#263238}
+table.rt{width:100%;border-collapse:collapse;font-size:.92rem}
+.rt th{text-align:left;color:var(--muted);font-size:.8rem;border-bottom:2px solid #eee;padding:6px 4px}
+.rt td{padding:7px 4px;border-bottom:1px solid #f2f2f2;vertical-align:middle}
+.acc{height:9px;background:#eee;border-radius:6px;overflow:hidden;min-width:60px}
+.acc i{display:block;height:100%}
+.tag{display:inline-block;border-radius:999px;padding:4px 10px;margin:3px;font-weight:700;font-size:.9rem}
+.tag.g{background:#e8f5e9;color:#2e7d32}.tag.r{background:#fff3e0;color:#e65100}
+.tbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.tbtns button{background:#fff;border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:var(--sh)}
+.empty{text-align:center;color:var(--muted);padding:20px}
+@media print{#bar,.tbtns,#playClock,#credit,.buddy{display:none!important}body{background:#fff}.rcard,.kpi{box-shadow:none;border:1px solid #ddd}}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="rep"></div>
+</div>
+<script src="lib.js"></script>
+<script>
+const fmtT=s=>{s=Math.round(s||0);const h=Math.floor(s/3600),m=Math.floor(s%3600/60);return h?t(`${n(h)} ঘ ${n(m)} মি`,`${h}h ${m}m`):m?t(`${n(m)} মিনিট`,`${m} min`):t(`${n(s)} সে`,`${s}s`)};
+const pct=x=>n(Math.round(x*100))+'%';
+function render(){const L=S.log||{},rows=Object.entries(L).filter(([k])=>k!=='report'&&k!=='index').map(([k,v])=>({k,...v,tot:(v.ok||0)+(v.bad||0)})).filter(r=>r.sec>=5||r.tot>0);
+ const tot={sec:rows.reduce((a,r)=>a+(r.sec||0),0),ok:rows.reduce((a,r)=>a+(r.ok||0),0),bad:rows.reduce((a,r)=>a+(r.bad||0),0)};
+ const days=[];for(let i=6;i>=0;i--){const d=new Date(Date.now()-i*864e5).toISOString().slice(0,10);const v=(S.days&&S.days[d]!=null)?S.days[d]:(+localStorage.getItem('lwf-time:'+d)||0);days.push([d,v])}
+ const mx=Math.max(60,...days.map(d=>d[1]));const DN=S.lang==='bn'?['রবি','সোম','মঙ্গল','বুধ','বৃহঃ','শুক্র','শনি']:['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+ const strong=rows.filter(r=>r.tot>=5&&r.ok/r.tot>=.85).sort((a,b)=>b.tot-a.tot),weak=rows.filter(r=>r.tot>=5&&r.ok/r.tot<.65).sort((a,b)=>a.ok/a.tot-b.ok/b.tot);
+ const nm=r=>r.n?t(r.n[0],r.n[1]):r.k;const traced=Object.values(S.trace||{}).reduce((a,x)=>a+x.length,0);
+ $('#rep').innerHTML=`<div class="rcard" style="text-align:center"><div style="font-size:46px">👦</div><h2 style="margin:2px 0">${PLAYER||t('খেলোয়াড়','Player')}</h2><div style="color:var(--muted);font-weight:700">${t('রিপোর্টের তারিখ','Report date')}: ${new Date().toLocaleDateString(S.lang==='bn'?'bn-BD':'en-GB',{day:'numeric',month:'long',year:'numeric'})}</div></div>
+ <div class="kpis"><div class="kpi"><b>⭐ ${n(S.stars||0)}</b><span>${t('মোট তারা','Total stars')}</span></div><div class="kpi"><b>⏱️ ${fmtT(days[6][1])}</b><span>${t('আজ খেলেছে','Played today')}</span></div>
+  <div class="kpi"><b>✅ ${n(tot.ok)}</b><span>${t('ঠিক উত্তর','Right answers')}</span></div><div class="kpi"><b>🔁 ${n(tot.bad)}</b><span>${t('আবার চেষ্টা','Retries')}</span></div>
+  <div class="kpi"><b>🎯 ${tot.ok+tot.bad?pct(tot.ok/(tot.ok+tot.bad)):'–'}</b><span>${t('নির্ভুলতা','Accuracy')}</span></div><div class="kpi"><b>✍️ ${n(traced)}</b><span>${t('অক্ষর লিখেছে','Letters traced')}</span></div></div>
+ <div class="rcard"><h3>📅 ${t('গত ৭ দিনের খেলার সময়','Play time, last 7 days')}</h3><div class="week">${days.map((d,i)=>`<div><em>${d[1]>=60?n(Math.round(d[1]/60)):''}</em><i class="${i===6?'today':''}" style="height:${Math.round(d[1]/mx*100)}%"></i>${DN[new Date(d[0]).getDay()]}</div>`).join('')}</div><small style="color:var(--muted)">${t('সংখ্যাগুলো মিনিটে। দিনে ১০–১৫ মিনিটই যথেষ্ট।','Numbers are minutes. 10–15 minutes a day is plenty.')}</small></div>
+ ${rows.length?`<div class="rcard"><h3>💪 ${t('যেগুলোতে ভালো করছে','Doing well')}</h3>${strong.length?strong.map(r=>`<span class="tag g">${nm(r)} · ${pct(r.ok/r.tot)}</span>`).join(''):`<span style="color:var(--muted)">${t('আরো একটু খেললে দেখা যাবে','Play a bit more to see')}</span>`}
+  <h3 style="margin-top:12px">🌱 ${t('আরেকটু চর্চা দরকার','Needs a little more practice')}</h3>${weak.length?weak.map(r=>`<span class="tag r">${nm(r)} · ${pct(r.ok/r.tot)}</span>`).join('')+`<p style="margin:6px 0 0;font-size:.9rem">${t('এগুলো সহজ ধাপে আবার খেলতে দিন, আর বাস্তবে একসাথে চর্চা করুন। বকবেন না, প্রশংসা করুন।','Let the child replay these on an easier level and practise together in real life. Praise, don’t scold.')}</p>`:`<span style="color:var(--muted)">${t('এখন পর্যন্ত কোনোটায় বেশি ভুল নেই 👏','No weak spots so far 👏')}</span>`}</div>
+ <div class="rcard"><h3>📊 ${t('প্রতিটি খেলার হিসাব','Each activity')}</h3><table class="rt"><tr><th>${t('খেলা','Activity')}</th><th>${t('সময়','Time')}</th><th>✅</th><th>🔁</th><th>${t('নির্ভুলতা','Accuracy')}</th></tr>
+  ${rows.sort((a,b)=>(b.sec||0)-(a.sec||0)).map(r=>{const a=r.tot?r.ok/r.tot:null;return `<tr><td>${nm(r)}</td><td>${fmtT(r.sec)}</td><td>${n(r.ok||0)}</td><td>${n(r.bad||0)}</td><td>${a==null?'–':`<div class="acc"><i style="width:${Math.round(a*100)}%;background:${a>=.85?'#43a047':a>=.65?'#fdd835':'#fb8c00'}"></i></div><small>${pct(a)}</small>`}</td></tr>`}).join('')}</table></div>`
+ :`<div class="rcard empty">📭 ${t('এখনো কোনো খেলার হিসাব নেই। শিশু খেললেই এখানে রিপোর্ট দেখা যাবে।','No activity yet. The report fills up as your child plays.')}</div>`}
+ <div class="tbtns"><button id="rPrint">🖨️ ${t('প্রিন্ট / PDF','Print / PDF')}</button><button id="rReset">🗑️ ${t('রিপোর্ট নতুন করে শুরু','Start report afresh')}</button></div>
+ <p style="text-align:center;color:var(--muted);font-size:.8rem">${t('রিপোর্ট শুধু এই ফোন/কম্পিউটারেই থাকে, কোথাও পাঠানো হয় না।','The report stays on this device only. Nothing is sent anywhere.')}</p>`;
+ $('#rPrint').onclick=()=>window.print();
+ let armed=false;$('#rReset').onclick=e=>{if(!armed){armed=true;e.target.textContent=t('নিশ্চিত? আবার চাপুন','Sure? Tap again');e.target.style.background='#ffcdd2';setTimeout(()=>{armed=false;render()},4000);return}S.log={};S.days={};save();render()}}
+chrome('অগ্রগতির রিপোর্ট','Progress Report',render);render();
+</script>
+</body>
+</html>

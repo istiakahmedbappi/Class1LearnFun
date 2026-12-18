@@ -49,6 +49,16 @@
     <button id="qAbout"><b>🐯</b><span data-t="about"></span></button>
   </div>
   <div id="voiceTip"></div>
+  <h2 class="sec" data-t="secNew"></h2>
+  <div class="grid">
+    <a class="card" href="abc.html#words" style="--c:#ef6c00;text-decoration:none"><span class="ic">🔤</span><span class="nm" data-t="pWb"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pWbS"></span></a>
+    <a class="card" href="abc.html#write" style="--c:#d81b60;text-decoration:none"><span class="ic">✍️</span><span class="nm" data-t="pWr"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pWrS"></span></a>
+    <a class="card" href="abc.html#story" style="--c:#6d4c41;text-decoration:none"><span class="ic">📖</span><span class="nm" data-t="pSt"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pStS"></span></a>
+    <a class="card" href="math2.html" style="--c:#1565c0;text-decoration:none"><span class="ic">🕐</span><span class="nm" data-t="pM2"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pM2S"></span></a>
+    <a class="card" href="fun.html" style="--c:#8e24aa;text-decoration:none"><span class="ic">🃏</span><span class="nm" data-t="pFun"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pFunS"></span></a>
+    <a class="card" href="habits.html" style="--c:#2e7d32;text-decoration:none"><span class="ic">🪥</span><span class="nm" data-t="pHb"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pHbS"></span></a>
+    <a class="card" href="report.html" style="--c:#455a64;text-decoration:none"><span class="ic">📊</span><span class="nm" data-t="pRp"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pRpS"></span></a>
+  </div>
   <h2 class="sec" data-t="secWorld"></h2>
   <div class="grid">
     <a class="card" href="world.html" style="--c:#0288d1;text-decoration:none"><span class="ic">🌍</span><span class="nm" data-t="pWorld"></span><span class="st" style="font-size:.75rem;letter-spacing:0" data-t="pWorldS"></span></a>
@@ -102,6 +112,7 @@
 <!-- PARENTS -->
 <section id="parents" class="screen">
   <div class="top"><button class="ibtn" data-home>🏠</button><div class="grow"><b data-t="parents"></b></div></div>
+  <a class="bbtn g" href="report.html" style="display:block;text-align:center;text-decoration:none;margin:6px 0 12px">📊 <span data-t="pRp"></span></a>
   <table class="pt" id="ptable"></table>
   <div class="tips" id="tips"></div>
   <div class="btnrow"><button class="smallbtn" id="unlockBtn"></button><button class="smallbtn" id="resetBtn"></button></div>
@@ -128,7 +139,7 @@ const W={
  secNum:['🔢 সংখ্যা ও গণিত','🔢 Numbers & Maths'],secLife:['🕐 সময়, টাকা ও চারপাশ','🕐 Time, Money & World'],secLang:['🔤 আকার ও বর্ণ','🔤 Shapes & Letters'],
  good:['দারুণ!','Great!','সাবাশ!','Well done!','চমৎকার!','Super!','ঠিক হয়েছে!','Correct!'],
  try:['আবার চেষ্টা করো 🙂','Try again 🙂'],
- secWorld:['🌍 জ্ঞানের জগৎ','🌍 World of knowledge'],pWorld:['পৃথিবী চিনি','World Explorer'],pWorldS:['মানচিত্র, দেশ, রাজধানী, মুদ্রা','Map, countries, capitals, money'],
+ secNew:['✨ নতুন: পড়া, লেখা আর মজা','✨ New: read, write & play'],pWb:['শব্দ গঠন','Build Words'],pWbS:['বাংলা ও English বানান','Bangla & English spelling'],pWr:['অক্ষর লিখি','Trace Letters'],pWrS:['অ আ, ক খ, A B C, ১ ২ ৩','অ আ, ক খ, A B C, 1 2 3'],pSt:['গল্প শুনি','Story Time'],pStS:['গল্প শোনো, প্রশ্নের উত্তর দাও','Listen and answer'],pM2:['ভাগ, ঘড়ি ও আকৃতি','Share, Clock & Shapes'],pM2S:['ভাগ, ঘড়ি দেখা, নকশা','Division, time, patterns'],pFun:['মজার খেলা','Fun Games'],pFunS:['মেমোরি, পশুপাখি, রং করা','Memory, animals, colouring'],pHb:['ভালো অভ্যাস','Good Habits'],pHbS:['রুটিন, আদব, নিরাপত্তা','Routine, manners, safety'],pRp:['অগ্রগতির রিপোর্ট','Progress Report'],pRpS:['বাবা-মায়ের জন্য','For parents'],secWorld:['🌍 জ্ঞানের জগৎ','🌍 World of knowledge'],pWorld:['পৃথিবী চিনি','World Explorer'],pWorldS:['মানচিত্র, দেশ, রাজধানী, মুদ্রা','Map, countries, capitals, money'],
  pBd:['আমার বাংলাদেশ','My Bangladesh'],pBdS:['মুক্তিযুদ্ধ, দিবস, স্থান, ব্যক্তি','War, days, places, people'],pPz:['মানচিত্র ধাঁধা','Map Puzzle'],pPzS:['৬৪ জেলা মিলাও','Fit all 64 districts'],pLn:['শেখার জায়গা','Learning Corner'],pLnS:['সেরা শেখার YouTube চ্যানেল','Best learning YouTube channels'],pMe:['মাপজোখের ল্যাব','Measuring Lab'],pMeS:['সেমি, মিমি, কেজি, লিটার','cm, mm, kg, litre'],
  pCur:['টাকা চিনি','Know the money'],pCurS:['বিভিন্ন দেশের টাকা','Money of many countries'],
  again:['🔁 আবার খেলি','🔁 Play again'],home:['🏠 হোম','🏠 Home'],level:['ধাপ','Level'],
@@ -416,7 +427,7 @@ let G=null;
 function stopGame(){if(G)clearTimeout(G.timer);stopClock();hush()}
 const gs=id=>{const s=S.games[id]||(S.games[id]={best:0,level:1,plays:0});if(!s.unlocked)s.unlocked=Math.max(1,s.level||1);return s};
 function show(id){$$('.screen').forEach(s=>s.classList.toggle('on',s.id===id));window.scrollTo(0,0)}
-function startGame(id,lv){stopGame();const st=gs(id);if(lv)st.level=lv;save();G={id,g:GAMES[id],i:0,total:st.level>=4?10:8,score:0,first:true,res:[],level:st.level};show('game');$('#gLevel').textContent=`${w('level')} ${n(G.level)} · ${t(...LVNAME[G.level-1])}`;gameClock($('#gLevel').parentNode);nextQ()}
+function startGame(id,lv){stopGame();setLog(id,[GAMES[id].ic+' '+GAMES[id].bn,GAMES[id].ic+' '+GAMES[id].en]);const st=gs(id);if(lv)st.level=lv;save();G={id,g:GAMES[id],i:0,total:st.level>=4?10:8,score:0,first:true,res:[],level:st.level};show('game');$('#gLevel').textContent=`${w('level')} ${n(G.level)} · ${t(...LVNAME[G.level-1])}`;gameClock($('#gLevel').parentNode);nextQ()}
 function renderProg(){$('#prog').innerHTML=Array.from({length:G.total},(_,i)=>`<i class="${i<G.i?(G.res[i]?'d':'x'):i===G.i?'c':''}"></i>`).join('')}
 function nextQ(){if(G.i>=G.total)return finish();G.first=true;G.busy=false;renderProg();const st=$('#stage');st.innerHTML='';
   const api={ok(){if(G.busy)return;G.busy=true;sfx.ok();cheer();if(G.first)G.score++;G.res[G.i]=G.first;G.timer=setTimeout(()=>{G.i++;nextQ()},1500)},

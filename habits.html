@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#43a047">
+<title>ভালো অভ্যাস · Good Habits</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:var(--sh)}
+.chips button.on{background:#43a047;color:#fff}
+.steps{display:flex;flex-direction:column;gap:8px;max-width:460px;margin:8px auto}
+.step{display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:10px 12px;box-shadow:var(--sh);font-weight:700;font-size:1.1rem;text-align:left}
+.step .e{font-size:34px}
+.step .no{margin-left:auto;width:34px;height:34px;border-radius:50%;background:#eee;display:flex;align-items:center;justify-content:center;font-weight:800}
+.step.done{background:#e8f5e9}.step.done .no{background:#43a047;color:#fff}
+.step.bad{animation:shk .45s;background:#ffebee}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+.gb{display:flex;gap:12px;justify-content:center;margin:12px 0}
+.gb button{flex:1;max-width:180px;border-radius:20px;padding:16px 8px;font-size:1.3rem;font-weight:800;color:#fff;box-shadow:0 5px 0 rgba(0,0,0,.2)}
+.gb .g{background:#43a047}.gb .b{background:#e53935}
+.scene{background:#fff;border-radius:20px;box-shadow:var(--sh);padding:16px;text-align:center}
+.scene .e{font-size:76px;line-height:1.1}
+.scene .tx{font-size:1.35rem;font-weight:800;margin-top:6px}
+.scene .sub{color:var(--muted)}
+.why{background:#fff8e1;border-radius:14px;padding:8px 12px;margin-top:10px;font-weight:700;min-height:1.4em}
+.dots{display:flex;gap:5px;justify-content:center;margin:6px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:#e0e0e0}
+.dots i.d{background:#43a047}.dots i.x{background:#ffa726}.dots i.c{background:#1e88e5}
+.light{display:inline-flex;flex-direction:column;gap:6px;background:#263238;padding:10px;border-radius:16px}
+.light i{width:40px;height:40px;border-radius:50%;background:#455a64;display:block}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="tabs"></div>
+  <section class="pane" id="pane-routine"></section>
+  <section class="pane" id="pane-good"></section>
+  <section class="pane" id="pane-safe"></section>
+</div>
+<script src="lib.js"></script>
+<script>
+/* ---------- put the steps in order ---------- */
+const ROUT=[
+ {e:'🌅',bn:'সকালের রুটিন',en:'Morning routine',s:[['🛏️','ঘুম থেকে উঠি','Wake up'],['🪥','দাঁত মাজি','Brush teeth'],['🚿','হাত-মুখ ধুই','Wash up'],['🍳','নাস্তা করি','Eat breakfast'],['🎒','স্কুলে যাই','Go to school']]},
+ {e:'🪥',bn:'দাঁত মাজা',en:'Brushing teeth',s:[['🧴','ব্রাশে পেস্ট লাগাই','Put paste on the brush'],['🪥','ধীরে ধীরে দাঁত ঘষি','Brush gently'],['💧','কুলি করি','Rinse my mouth'],['🚰','ব্রাশ ধুয়ে রাখি','Wash and keep the brush']]},
+ {e:'🧼',bn:'হাত ধোয়া',en:'Washing hands',s:[['💧','পানি দিয়ে হাত ভেজাই','Wet my hands'],['🧼','সাবান লাগাই','Use soap'],['👐','২০ সেকেন্ড ঘষি','Rub for 20 seconds'],['🚰','পানি দিয়ে ধুয়ে ফেলি','Rinse with water'],['🧻','তোয়ালে দিয়ে মুছি','Dry with a towel']]},
+ {e:'🍛',bn:'খাওয়ার সময়',en:'Meal time',s:[['🧼','হাত ধুই','Wash hands'],['🪑','বসে খাই','Sit down to eat'],['🍛','অল্প অল্প করে খাই','Eat small bites'],['🍽️','থালা জায়গামতো রাখি','Put my plate away']]},
+ {e:'🌙',bn:'ঘুমানোর আগে',en:'Before bed',s:[['🍲','রাতের খাবার খাই','Eat dinner'],['📚','ব্যাগ গুছিয়ে রাখি','Pack my school bag'],['🪥','দাঁত মাজি','Brush teeth'],['📖','গল্প শুনি','Listen to a story'],['😴','ঘুমিয়ে পড়ি','Go to sleep']]},
+ {e:'🚸',bn:'রাস্তা পার হওয়া',en:'Crossing the road',s:[['✋','ফুটপাতে থামি','Stop at the footpath'],['🤝','বড়দের হাত ধরি','Hold a grown-up\'s hand'],['👀','ডানে-বামে-ডানে দেখি','Look right, left, right'],['🦓','জেব্রা ক্রসিং দিয়ে হাঁটি','Walk on the zebra crossing']]},
+ {e:'🌱',bn:'গাছ লাগানো',en:'Planting a tree',s:[['⛏️','মাটিতে গর্ত করি','Dig a hole'],['🌱','চারা বসাই','Put in the plant'],['🟫','মাটি দিয়ে ঢাকি','Cover with soil'],['💧','পানি দিই','Water it']]}
+];
+let R=null;
+function drawRoutine(){const p=$('#pane-routine');R=R||{k:0};const r=ROUT[R.k];R.next=0;R.first=true;
+ p.innerHTML=`<div class="chips">${ROUT.map((x,i)=>`<button data-k="${i}" class="${i===R.k?'on':''}">${x.e} ${t(x.bn,x.en)} ${(S.games['rt-'+i]||{}).best?'✓':''}</button>`).join('')}</div>
+ <div class="qbar"><button class="spk" id="rSay">🔊</button><div><div class="qtext">${t('কোনটা আগে, কোনটা পরে? ঠিক ক্রমে চাপ দাও।','What comes first? Tap the steps in the right order.')}</div><div class="qsub">${r.e} ${t(r.bn,r.en)}</div></div></div>
+ <div class="steps">${shuffle(r.s.map((x,i)=>({x,i}))).map(o=>`<button class="step" data-i="${o.i}"><span class="e">${o.x[0]}</span><span>${t(o.x[1],o.x[2])}<br><small style="color:var(--muted);font-weight:600">${t(o.x[2],o.x[1])}</small></span><span class="no">?</span></button>`).join('')}</div><div id="rWin"></div>`;
+ p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{R.k=+b.dataset.k;drawRoutine()});
+ const intro=()=>say(`${r.bn}। কোনটা আগে, কোনটা পরে? ঠিক ক্রমে চাপ দাও।`,`${r.en}. Tap the steps in the right order.`);$('#rSay').onclick=intro;intro();
+ p.querySelectorAll('.step').forEach(b=>b.onclick=()=>{if(b.classList.contains('done'))return;const i=+b.dataset.i;
+  if(i===R.next){b.classList.add('done');b.querySelector('.no').textContent=n(i+1);R.next++;sfx.tap();say(r.s[i][1],r.s[i][2]);
+   if(R.next===r.s.length){const stars=R.first?3:2;const st=S.games['rt-'+R.k]||(S.games['rt-'+R.k]={best:0,plays:0});st.plays++;st.best=Math.max(st.best,stars);S.stars+=stars;save();
+    setTimeout(()=>{sfx.win();confetti();cheer();$('#rWin').innerHTML=`<div class="center"><div style="font-size:40px">${'⭐'.repeat(stars)}</div><button class="bbtn g" id="rNext">➡️ ${t('পরের রুটিন','Next routine')}</button></div>`;$('#rNext').onclick=()=>{R.k=(R.k+1)%ROUT.length;drawRoutine()}},900)}}
+  else{R.first=false;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');sfx.bad();oops(t('এটা পরে আসবে, আগে কী করি?','That comes later. What do we do first?'))}})}
+
+/* ---------- good or not good ---------- */
+const GOOD_BAD=[
+ [1,'🙋','বড়দের সালাম দিই, শুভেচ্ছা জানাই','Greeting elders politely','বড়দের সম্মান করা ভালো অভ্যাস।','Respecting elders is a good habit.'],
+ [1,'🧼','খাওয়ার আগে হাত ধুই','Washing hands before eating','হাতে জীবাণু থাকে, ধুয়ে ফেললে অসুখ হয় না।','Hands have germs; washing keeps us healthy.'],
+ [0,'🗑️','রাস্তায় ময়লা ফেলি','Throwing rubbish on the road','ময়লা সবসময় ডাস্টবিনে ফেলতে হয়।','Rubbish always goes in the bin.'],
+ [1,'🙏','কেউ সাহায্য করলে ধন্যবাদ বলি','Saying thank you','ধন্যবাদ বললে সবাই খুশি হয়।','Saying thank you makes people happy.'],
+ [0,'👊','ছোট ভাইবোনকে মারি','Hitting little brother or sister','মারামারি না করে আদর করতে হয়।','We should be gentle, never hit.'],
+ [1,'🧸','খেলনা ভাগ করে খেলি','Sharing toys','ভাগ করে খেললে বন্ধু বাড়ে।','Sharing makes more friends.'],
+ [0,'🤥','মিথ্যা কথা বলি','Telling lies','সবসময় সত্য কথা বলতে হয়।','Always tell the truth.'],
+ [0,'📖','বইয়ের পাতা ছিঁড়ি','Tearing book pages','বই আমাদের বন্ধু, যত্ন করে রাখতে হয়।','Books are our friends; we take care of them.'],
+ [0,'🚰','পানির কল খোলা রেখে দিই','Leaving the tap running','পানি নষ্ট করা ঠিক নয়, কল বন্ধ করি।','Do not waste water; turn off the tap.'],
+ [1,'😴','রাতে সময়মতো ঘুমাই','Going to bed on time','ঠিকমতো ঘুমালে শরীর ও মন ভালো থাকে।','Good sleep keeps body and mind healthy.'],
+ [0,'📱','অনেক রাত পর্যন্ত মোবাইল দেখি','Watching the phone late at night','বেশি স্ক্রিন দেখলে চোখের ক্ষতি হয়।','Too much screen time hurts our eyes.'],
+ [0,'🍬','অচেনা লোকের দেওয়া চকলেট নিই','Taking sweets from strangers','অচেনা কারো কাছ থেকে কিছু নিই না, বড়দের জানাই।','Never take things from strangers; tell a grown-up.'],
+ [1,'😔','ভুল করলে দুঃখিত বলি','Saying sorry for a mistake','ভুল হলে দুঃখিত বলা সাহসের কাজ।','Saying sorry is brave.'],
+ [0,'🌿','গাছের পাতা-ডাল ছিঁড়ি','Breaking plants','গাছ আমাদের অক্সিজেন দেয়, যত্ন করি।','Plants give us oxygen; we care for them.'],
+ [1,'✂️','নখ কেটে পরিষ্কার রাখি','Keeping nails short and clean','নখে ময়লা জমলে পেটে অসুখ হয়।','Dirty nails can make us sick.'],
+ [1,'🤧','হাঁচির সময় মুখ ঢাকি','Covering mouth when sneezing','এতে অন্যদের অসুখ ছড়ায় না।','This stops germs from spreading.'],
+ [1,'🧹','বাবা-মাকে কাজে সাহায্য করি','Helping parents at home','ঘরের কাজে সাহায্য করা দারুণ ব্যাপার।','Helping at home is wonderful.'],
+ [1,'🚶','লাইনে দাঁড়িয়ে অপেক্ষা করি','Waiting in line','লাইনে দাঁড়ালে সবাই সমান সুযোগ পায়।','Waiting in line is fair to everyone.'],
+ [0,'📢','ক্লাসে চিৎকার করি','Shouting in class','ক্লাসে চুপ থেকে শিক্ষকের কথা শুনি।','We listen quietly in class.'],
+ [1,'🥦','শাকসবজি আর ফল খাই','Eating vegetables and fruit','শাকসবজি খেলে শক্তি বাড়ে।','Vegetables make us strong.']
+];
+let G=null;
+function drawGood(){const p=$('#pane-good');G={list:shuffle(GOOD_BAD).slice(0,10),i:0,score:0,res:[]};gameClock($('#bar'));p.innerHTML=`<div id="gbStage"></div>`;gbNext()}
+function gbNext(){const st=$('#gbStage');if(G.i>=G.list.length){stopClock();const sc=G.score,stars=sc>=9?3:sc>=7?2:1;const g=S.games['gb']||(S.games['gb']={best:0,plays:0});g.plays++;g.best=Math.max(g.best,stars);S.stars+=stars;save();sfx.win();confetti();
+  st.innerHTML=`<div class="center"><div style="font-size:44px">${[1,2,3].map(i=>i<=stars?'⭐':'☆').join('')}</div><h2>${t(`${n(G.list.length)}টির মধ্যে ${n(sc)}টি ঠিক!`,`${sc} of ${G.list.length} right!`)}</h2><p>⏱️ ${timeTaken()}</p><button class="bbtn g" id="gbAgain">🔁 ${t('আবার খেলি','Play again')}</button></div>`;$('#gbAgain').onclick=drawGood;return}
+ const q=G.list[G.i];let answered=false;
+ st.innerHTML=`<div class="dots">${G.list.map((_,i)=>`<i class="${i<G.i?(G.res[i]?'d':'x'):i===G.i?'c':''}"></i>`).join('')}</div>
+ <div class="scene"><div class="e">${q[1]}</div><div class="tx">${t(q[2],q[3])}</div><div class="sub">${t(q[3],q[2])}</div></div>
+ <p class="center" style="font-weight:800;margin:10px 0 0">${t('এটা কি ভালো অভ্যাস?','Is this a good habit?')}</p>
+ <div class="gb"><button class="g" data-a="1">👍 ${t('ভালো','Good')}</button><button class="b" data-a="0">👎 ${t('ভালো না','Not good')}</button></div><div class="why" id="why"></div>`;
+ say(`${q[2]}। এটা কি ভালো অভ্যাস?`,`${q[3]}. Is this a good habit?`);
+ st.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(answered)return;answered=true;const ok=+b.dataset.a===q[0];G.res[G.i]=ok;if(ok){G.score++;sfx.ok();cheer();burstAt(b)}else{sfx.bad();oops()}
+  $('#why').innerHTML=`${q[0]?'👍':'👎'} ${t(q[4],q[5])}`;setTimeout(()=>{SAYQ=true;say(q[4],q[5]);SAYQ=false},700);
+  setTimeout(()=>{G.i++;gbNext()},q[4].length*80+2500)})}
+
+/* ---------- stay safe + magic words ---------- */
+const LIGHT=c=>`<div class="light">${['#e53935','#fdd835','#43a047'].map((x,i)=>`<i style="${i===c?`background:${x};box-shadow:0 0 18px ${x}`:''}"></i>`).join('')}</div>`;
+const QSAFE={
+ 'sf-light':{ic:'🚦',c:'#e53935',bn:'ট্রাফিক বাতি',en:'Traffic lights',make(st,api){const c=rand(0,2);const A=[['থামো','Stop'],['সাবধান, অপেক্ষা করো','Get ready, wait'],['গাড়ি চলবে','Cars go']];
+  choice(st,api,{bn:'এই বাতি জ্বললে কী করতে হয়?',en:'What does this light mean?',visual:LIGHT(c),options:[0,1,2],answer:c,render:i=>`<span style="font-size:1.2rem">${bi(A[i])}</span>`,onRight:()=>say(['লাল বাতি মানে থামো','হলুদ বাতি মানে সাবধান, অপেক্ষা করো','সবুজ বাতি মানে গাড়ি চলবে, তাই হেঁটে রাস্তা পার হওয়া যাবে না'][c],['Red means stop','Yellow means get ready and wait','Green means cars go'][c])})}},
+ 'sf-road':{ic:'🚸',c:'#1e88e5',bn:'নিরাপদ থাকি',en:'Stay safe',make(st,api){const Q=[
+   ['রাস্তা পার হব কোথা দিয়ে?','Where should we cross the road?','🛣️',[['জেব্রা ক্রসিং বা ফুটওভারব্রিজ দিয়ে','At a zebra crossing or footbridge'],['যেকোনো জায়গা দিয়ে দৌড়ে','Run across anywhere'],['গাড়ির ফাঁক দিয়ে','Between moving cars']]],
+   ['রাস্তা পার হওয়ার সময় কার হাত ধরব?','Whose hand do we hold when crossing?','🤝',[['বাবা-মা বা বড় কারো','A parent or grown-up'],['ছোট ভাইয়ের','A little brother'],['কারো না','Nobody']]],
+   ['রাস্তায় হাঁটব কোথা দিয়ে?','Where do we walk on a street?','🚶',[['ফুটপাত দিয়ে','On the footpath'],['রাস্তার মাঝখান দিয়ে','In the middle of the road'],['গাড়ির পাশে দৌড়ে','Running beside cars']]],
+   ['অচেনা কেউ ডাকলে কী করব?','A stranger calls you. What do you do?','🙅',[['যাব না, বড়দের জানাব','Not go, and tell a grown-up'],['সাথে চলে যাব','Go with them'],['চকলেট নেব','Take the sweets']]],
+   ['আগুন বা চুলার কাছে কী করব?','What do we do near fire or a stove?','🔥',[['দূরে থাকব','Stay away'],['হাত দিয়ে ধরব','Touch it'],['খেলব','Play there']]],
+   ['বিদ্যুতের সুইচ বা প্লাগে কী করব?','What about electric plugs and sockets?','🔌',[['ভেজা হাতে ধরব না, আঙুল দেব না','Never touch with wet hands or fingers'],['আঙুল ঢুকিয়ে দেখব','Poke a finger in'],['পানি ঢালব','Pour water on it']]],
+   ['হারিয়ে গেলে কী করব?','What do you do if you get lost?','🧭',[['এক জায়গায় দাঁড়িয়ে পুলিশ বা দোকানদারকে বলব','Stay put and tell a police officer or shopkeeper'],['একা একা দূরে হাঁটব','Walk far away alone'],['কাঁদতে কাঁদতে দৌড়াব','Run around crying']]],
+   ['জরুরি বিপদে কোন নম্বরে ফোন করা যায়?','Which number to call in an emergency in Bangladesh?','☎️',[['৯৯৯','999'],['১২৩','123'],['৫৫৫','555']]]];
+  const q=pick(Q);choice(st,api,{bn:q[0],en:q[1],visual:`<div style="font-size:70px">${q[2]}</div>`,options:shuffle(q[3].map(x=>x[0])),answer:q[3][0][0],render:v=>`<span style="font-size:1.05rem">${bi(q[3].find(x=>x[0]===v))}</span>`,small:'1rem'})}},
+ 'sf-magic':{ic:'✨',c:'#8e24aa',bn:'জাদুর শব্দ',en:'Magic words',make(st,api){const W=[['ধন্যবাদ','Thank you'],['দুঃখিত','Sorry'],['দয়া করে','Please'],['মাফ করবেন','Excuse me']];
+  const Q=[['কেউ তোমাকে উপহার দিলে কী বলবে?','Someone gives you a gift. What do you say?','🎁',0],['ভুল করে কারো পায়ে পা লাগলে কী বলবে?','You step on someone\'s foot by mistake.','🦶',1],['মায়ের কাছে পানি চাইবে কীভাবে?','How do you ask Mum for water?','🥛',2],['ভিড়ের মধ্যে কাউকে সরতে বলবে কীভাবে?','You need to pass someone in a crowd.','🚶',3],['বন্ধু পেনসিল ধার দিলে কী বলবে?','A friend lends you a pencil.','✏️',0],['বন্ধুর খেলনা ভেঙে ফেললে কী বলবে?','You broke a friend\'s toy.','🧸',1],['শিক্ষকের কাছে খাতা চাইবে কীভাবে?','How do you ask the teacher for a notebook?','📓',2]];
+  const q=pick(Q);choice(st,api,{bn:q[0],en:q[1],visual:`<div style="font-size:70px">${q[2]}</div>`,options:withOpts(q[3],[0,1,2,3]),answer:q[3],render:i=>`<span style="font-size:1.2rem">${bi(W[i])}</span>`,onRight:()=>say(W[q[3]][0],W[q[3]][1])})}}
+};
+function drawSafe(){const p=$('#pane-safe');p.innerHTML=`<div class="scene" style="margin-bottom:12px"><div style="display:flex;gap:16px;justify-content:center;align-items:center">${LIGHT(0)}${LIGHT(1)}${LIGHT(2)}</div>
+ <p style="margin:8px 0 0;font-weight:700">${t('🔴 লাল = থামো · 🟡 হলুদ = অপেক্ষা · 🟢 সবুজ = গাড়ি চলবে','🔴 Red = stop · 🟡 Yellow = wait · 🟢 Green = cars go')}<br>☎️ ${t('জরুরি বিপদে ৯৯৯','Emergency: 999')}</p></div><div id="sfQ"></div>`;quizMenu(QSAFE,$('#sfQ'))}
+
+let T;const SHOW={routine:drawRoutine,good:drawGood,safe:drawSafe};
+chrome('ভালো অভ্যাস','Good Habits',()=>{T.draw();SHOW[T.cur]()});
+T=tabs([{id:'routine',ic:'🪥',bn:'রুটিন সাজাও',en:'Daily routine'},{id:'good',ic:'👍',bn:'ভালো না মন্দ',en:'Good or not'},{id:'safe',ic:'🚦',bn:'নিরাপদ থাকি',en:'Stay safe'}],id=>SHOW[id]());
+</script>
+</body>
+</html>

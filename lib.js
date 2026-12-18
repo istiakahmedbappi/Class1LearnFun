@@ -39,8 +39,8 @@ function cleanSpeech(txt,lang){let s=String(txt).replace(/<[^>]+>/g,' ').replace
 let SAYQ=false;
 const NTTS=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;
 let nttsQ=Promise.resolve();
-function say(bn,en,opt={}){if(!S.voice)return;const N=NTTS();if(N){const lang=S.lang;const txt=cleanSpeech(lang==='bn'?bn:en,lang);if(!SAYQ){try{N.stop()}catch(e){}nttsQ=Promise.resolve()}nttsQ=nttsQ.then(()=>N.speak({text:txt,lang:lang==='bn'?'bn-BD':'en-US',rate:opt.rate||(lang==='bn'?.85:.9),pitch:opt.pitch||1,volume:1}).catch(()=>{}));return}
-  if(!('speechSynthesis' in window))return;try{if(!SAYQ)speechSynthesis.cancel();let lang=S.lang,txt=lang==='bn'?bn:en;let v=bestVoice(lang);if(lang==='bn'&&!v){lang='en';txt=en;v=bestVoice('en')}
+function say(bn,en,opt={}){if(!S.voice)return;const N=NTTS();if(N){const lang=opt.lang||S.lang;const txt=cleanSpeech(lang==='bn'?bn:en,lang);if(!SAYQ){try{N.stop()}catch(e){}nttsQ=Promise.resolve()}nttsQ=nttsQ.then(()=>N.speak({text:txt,lang:lang==='bn'?'bn-BD':'en-US',rate:opt.rate||(lang==='bn'?.85:.9),pitch:opt.pitch||1,volume:1}).catch(()=>{}));return}
+  if(!('speechSynthesis' in window))return;try{if(!SAYQ)speechSynthesis.cancel();let lang=opt.lang||S.lang,txt=lang==='bn'?bn:en;let v=bestVoice(lang);if(lang==='bn'&&!v){lang='en';txt=en;v=bestVoice('en')}
   txt=cleanSpeech(txt,lang);const parts=txt.split(/(?<=[।.!?])\s+/).filter(x=>x.trim());
   parts.forEach(pt=>{const u=new SpeechSynthesisUtterance(pt);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='bn'?'bn-BD':'en-US';u.rate=opt.rate||(lang==='bn'?.78:.82);u.pitch=opt.pitch||1;u.volume=1;speechSynthesis.speak(u)})}catch(e){}}
 function hush(){try{const N=NTTS();if(N)N.stop();else speechSynthesis.cancel()}catch(e){}}
@@ -51,7 +51,7 @@ function buddy(txt,kind){let b=$('#buddy');if(!b){b=document.createElement('div'
 function confetti(){const e=['⭐','🎉','🌸','✨','🎈'];for(let i=0;i<22;i++){const s=document.createElement('span');s.className='conf';s.textContent=pick(e);s.style.left=rand(0,96)+'vw';s.style.animationDelay=(Math.random()*.6)+'s';document.body.appendChild(s);setTimeout(()=>s.remove(),2600)}}
 
 /* question UI */
-function head(st,bn,en,extra=''){const other=S.lang==='bn'?en:bn;st.innerHTML=`<div class="qbar"><button class="spk" aria-label="listen">🔊</button><div><div class="qtext">${t(bn,en)}</div><div class="qsub">${other}</div></div></div>${extra}`;const go=()=>say(bn,en);st.querySelector('.spk').onclick=go;setTimeout(go,250)}
+function head(st,bn,en,extra=''){const other=S.lang==='bn'?en:bn;st.innerHTML=`<div class="qbar"><button class="spk" aria-label="listen">🔊</button><div><div class="qtext">${S.lang==='bn'?String(bn).replace(/(^|>)([^<]*)/g,(m,x,y)=>x+n(y)):en}</div><div class="qsub">${other}</div></div></div>${extra}`;const go=()=>say(bn,en);st.querySelector('.spk').onclick=go;setTimeout(go,250)}
 function choice(st,api,o){head(st,o.bn,o.en,`<div class="visual">${o.visual||''}</div><div class="opts"></div>`);const box=st.querySelector('.opts');
   o.options.forEach(v=>{const b=document.createElement('button');b.className='opt';b.innerHTML=o.render?o.render(v):n(v);
     b.onclick=()=>{if(String(v)===String(o.answer)){b.classList.add('right');box.querySelectorAll('.opt').forEach(x=>x.disabled=true);burstAt(b);api.ok();if(o.onRight){SAYQ=true;try{o.onRight()}finally{SAYQ=false}}}else{b.classList.add('wrong');b.disabled=true;api.bad(o.hint)}};box.appendChild(b)});
@@ -66,8 +66,14 @@ let lastCh=-1,lastOo=-1;
 function pickNew(a,last){let i=rand(0,a.length-1);if(a.length>1&&i===last)i=(i+1)%a.length;return i}
 const nameFill=p=>[p[0].split('{n}').join(PLAYER||'বন্ধু'),p[1].split('{n}').join(PLAYER||'friend')];
 const who=()=>PLAYER||t('বন্ধু','friend');
-function cheer(){lastCh=pickNew(CHEER,lastCh);const p=CHEER[lastCh];buddy(t(...p)+' '+who()+' ⭐','ok');say(p[0],p[1],{rate:1,pitch:1.25})}
-function oops(hint){lastOo=pickNew(OOPS,lastOo);const p=OOPS[lastOo];buddy(t(...p)+' '+who()+(hint?' · '+hint:' 💪'),'no');say(p[0],p[1],{rate:.95,pitch:1.1})}
+/* activity log for the parents' report: time, right and wrong per activity */
+const PAGE=(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index';
+let LOGKEY=PAGE,LOGNAME=null;
+function setLog(key,name){LOGKEY=key;LOGNAME=name||null}
+function logEnt(){S.log=S.log||{};const L=S.log[LOGKEY]||(S.log[LOGKEY]={ok:0,bad:0,sec:0});if(LOGNAME)L.n=LOGNAME;else if(!L.n){const tt=document.title.split(' · ');L.n=[tt[0],tt[1]||tt[0]]}return L}
+function logHit(ok){try{const L=logEnt();ok?L.ok++:L.bad++;L.last=Date.now();save()}catch(e){}}
+function cheer(){logHit(true);lastCh=pickNew(CHEER,lastCh);const p=CHEER[lastCh];buddy(t(...p)+' '+who()+' ⭐','ok');say(p[0],p[1],{rate:1,pitch:1.25})}
+function oops(hint){logHit(false);lastOo=pickNew(OOPS,lastOo);const p=OOPS[lastOo];buddy(t(...p)+' '+who()+(hint?' · '+hint:' 💪'),'no');say(p[0],p[1],{rate:.95,pitch:1.1})}
 /* tap fun: every button bounces and sparkles */
 const calm=()=>matchMedia('(prefers-reduced-motion: reduce)').matches;
 function sparkle(x,y,k=7,em=['✨','⭐','💫','🌟']){if(calm())return;for(let i=0;i<k;i++){const s=document.createElement('span');s.className='spark';s.textContent=pick(em);const a=Math.PI*2*i/k+Math.random()*.6,d=34+Math.random()*44;s.style.left=x+'px';s.style.top=y+'px';s.style.setProperty('--dx',(Math.cos(a)*d).toFixed(0)+'px');s.style.setProperty('--dy',(Math.sin(a)*d).toFixed(0)+'px');document.body.appendChild(s);setTimeout(()=>s.remove(),800)}}
@@ -80,7 +86,7 @@ const DIFF={easy:['সহজ','Easy',3],mid:['মাঝারি','Medium',4],ha
 const OPTN=()=>DIFF[S.diff||'mid'][2];const HARD=()=>S.diff==='hard';
 function quizMenu(QUIZ,box){box.innerHTML=`<div class="diffbar">${t('কঠিনতা','Difficulty')}: ${Object.entries(DIFF).map(([k,d])=>`<button data-d="${k}" class="${(S.diff||'mid')===k?'on':''}">${k==='easy'?'🙂':k==='mid'?'😎':'🔥'} ${t(d[0],d[1])}</button>`).join('')}</div><div class="grid">${Object.entries(QUIZ).map(([id,g])=>{const s=S.games[id]||{best:0};return `<button class="card" style="--c:${g.c}" data-q="${id}"><span class="ic">${g.ic}</span><span class="nm">${t(g.bn,g.en)}</span><span class="st">${'⭐'.repeat(s.best||0)}${'☆'.repeat(3-(s.best||0))}</span></button>`}).join('')}</div>`;
   box.querySelectorAll('[data-q]').forEach(b=>b.onclick=()=>startQuiz(QUIZ,b.dataset.q,box));box.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;save();sfx.tap();quizMenu(QUIZ,box)})}
-function startQuiz(QUIZ,id,menuBox){if(Q)clearTimeout(Q.timer);Q={id,g:QUIZ[id],i:0,total:HARD()?10:8,score:0,res:[],QUIZ,menuBox};menuBox.innerHTML=`<div class="top" style="position:static"><button class="ibtn" id="qzBack">⬅️</button><div class="prog" id="qzProg"></div></div><div id="qzStage"></div>`;gameClock(menuBox.querySelector('.top'));$('#qzBack').onclick=()=>{clearTimeout(Q.timer);hush();quizMenu(QUIZ,menuBox)};qNext()}
+function startQuiz(QUIZ,id,menuBox){if(Q)clearTimeout(Q.timer);setLog(PAGE+':'+id,[QUIZ[id].ic+' '+QUIZ[id].bn,QUIZ[id].ic+' '+QUIZ[id].en]);Q={id,g:QUIZ[id],i:0,total:HARD()?10:8,score:0,res:[],QUIZ,menuBox};menuBox.innerHTML=`<div class="top" style="position:static"><button class="ibtn" id="qzBack">⬅️</button><div class="prog" id="qzProg"></div></div><div id="qzStage"></div>`;gameClock(menuBox.querySelector('.top'));$('#qzBack').onclick=()=>{clearTimeout(Q.timer);hush();quizMenu(QUIZ,menuBox)};qNext()}
 function qNext(){if(Q.i>=Q.total)return qFinish();Q.first=true;Q.busy=false;$('#qzProg').innerHTML=Array.from({length:Q.total},(_,i)=>`<i class="${i<Q.i?(Q.res[i]?'d':'x'):i===Q.i?'c':''}"></i>`).join('');
   const api={ok(){if(Q.busy)return;Q.busy=true;sfx.ok();cheer();if(Q.first)Q.score++;Q.res[Q.i]=Q.first;Q.timer=setTimeout(()=>{Q.i++;qNext()},1600)},bad(m){Q.first=false;sfx.bad();oops(m)}};
   Q.g.make($('#qzStage'),api)}
@@ -92,7 +98,7 @@ function qFinish(){stopClock();const sc=Q.score,stars=sc>=Q.total-1?3:sc>=Q.tota
 /* page chrome: top bar with home, title, language */
 function chrome(titleBn,titleEn,onLang){const bar=$('#bar');const draw=()=>{document.documentElement.lang=S.lang;bar.innerHTML=`<a class="ibtn" href="index.html" aria-label="home" style="text-decoration:none">🏠</a><div class="grow"><b style="font-size:1.1rem">${t(titleBn,titleEn)}</b></div><div class="pill">⭐ ${n(S.stars)}</div><div class="lang"><button data-l="bn" class="${S.lang==='bn'?'on':''}">বাংলা</button><button data-l="en" class="${S.lang==='en'?'on':''}">EN</button></div>`;bar.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{S.lang=b.dataset.l;save();draw();onLang&&onLang()})};draw();return draw}
 function tabs(defs,onShow){const box=$('#tabs');let cur=null;const draw=()=>{box.innerHTML=defs.map(d=>`<button data-tab="${d.id}" class="${d.id===cur?'on':''}">${d.ic} ${t(d.bn,d.en)}</button>`).join('');box.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>go(b.dataset.tab))};
-  const go=id=>{cur=id;hush();draw();$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));onShow(id);window.scrollTo(0,0)};go(defs[0].id);return{go,draw,get cur(){return cur}}}
+  const go=id=>{cur=id;const d=defs.find(x=>x.id===id)||defs[0];setLog(PAGE+':'+d.id,[d.ic+' '+d.bn,d.ic+' '+d.en]);hush();draw();$$('.pane').forEach(p=>p.classList.toggle('on',p.id==='pane-'+id));onShow(id);window.scrollTo(0,0)};const h=location.hash.slice(1);go(defs.some(d=>d.id===h)?h:defs[0].id);return{go,draw,get cur(){return cur}}}
 const img=(k,cls='',alt='')=>`<img src="images/photos/${k}.jpg" class="${cls}" alt="${alt}" loading="lazy" onerror="this.style.display='none'">`;
 
 /* pick k wrong answers + the right one, k from difficulty */
@@ -135,7 +141,7 @@ const timeTaken=()=>t(`সময় লেগেছে ${n(Math.floor(GSEC/60))}
   document.body.appendChild(b);try{sfx.win()}catch(e){}say(`${Math.round(sec/60)} মিনিট হয়ে গেছে। এবার একটু বিশ্রাম নাও, বন্ধু!`,`${Math.round(sec/60)} minutes done. Time for a little break, friend!`);
   b.querySelector('#bkMore').onclick=()=>{localStorage.setItem(KW,String(next));b.remove()};
   b.querySelector('#bkOk').onclick=()=>{localStorage.setItem(KW,String(next));b.querySelector('.bk').innerHTML=`<div style="font-size:70px">😴</div><h2>${t('বিরতি চলছে… পরে আবার দেখা হবে!','Break time… see you later!')}</h2><button class="bbtn" id="bkBack">${t('বড়রা: আবার খুলুন','Grown-ups: open again')}</button>`;b.querySelector('#bkBack').onclick=()=>b.remove()}}
- function tick(){if(document.hidden)return;sec++;if(sec%5===0)localStorage.setItem(K,String(sec));pill();const at=+localStorage.getItem(KW)||LIMIT;if(sec>=at)warn()}
+ function tick(){if(document.hidden)return;sec++;try{const L=logEnt();L.sec=(L.sec||0)+1;S.days=S.days||{};S.days[day]=(S.days[day]||0)+1;if(sec%10===0)save()}catch(e){}if(sec%5===0)localStorage.setItem(K,String(sec));pill();const at=+localStorage.getItem(KW)||LIMIT;if(sec>=at)warn()}
  document.addEventListener('DOMContentLoaded',()=>{pill();setInterval(tick,1000)});
- document.addEventListener('visibilitychange',()=>{if(document.hidden)localStorage.setItem(K,String(sec))});
+ document.addEventListener('visibilitychange',()=>{if(document.hidden){localStorage.setItem(K,String(sec));save()}});
 })();

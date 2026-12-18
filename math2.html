@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1e88e5">
+<title>ভাগ, ঘড়ি ও আকৃতি · Sharing, Clock & Shapes</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.learn{background:#fff;border-radius:20px;padding:12px 14px;box-shadow:var(--sh);margin:4px 0 14px}
+.learn h3{margin:0 0 6px}
+.tray{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;min-height:52px;background:#fff8e1;border-radius:16px;padding:8px;margin:6px 0}
+.tray button,.plate button{font-size:30px;background:none;line-height:1}
+.plates{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.plate{flex:1;min-width:90px;max-width:160px;background:#fff;border-radius:50% 50% 20px 20px/30% 30% 20px 20px;box-shadow:var(--sh);padding:6px;text-align:center;cursor:pointer;border:3px solid #ffe0b2}
+.plate .kid{font-size:38px;display:block}
+.plate .got{min-height:40px;display:flex;flex-wrap:wrap;justify-content:center;gap:2px}
+.plate .cnt{font-weight:800;color:var(--muted)}
+.clockwrap{display:flex;justify-content:center}
+.clockwrap svg{width:min(70vw,260px);height:auto}
+.ckbtns{display:grid;grid-template-columns:1fr 1fr;gap:8px;max-width:360px;margin:8px auto}
+.ckbtns button{background:#fff;border-radius:14px;padding:10px;font-weight:800;box-shadow:var(--sh)}
+.ckread{text-align:center;font-size:1.5rem;font-weight:800;margin:4px 0}
+.patt{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;font-size:40px;background:#fff;border-radius:18px;padding:10px;box-shadow:var(--sh)}
+.patt .q{background:#fff3cd;border:3px dashed #ff9800;border-radius:12px;min-width:52px;text-align:center}
+.shapes{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:8px}
+.shapes button{background:#fff;border-radius:16px;padding:8px 4px;box-shadow:var(--sh);font-weight:700;font-size:.85rem}
+.shapes svg{width:56px;height:56px;display:block;margin:0 auto 2px}
+.opt svg{width:64px;height:64px}
+.group{display:inline-flex;flex-wrap:wrap;gap:2px;justify-content:center;font-size:28px;max-width:100%}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="tabs"></div>
+  <section class="pane" id="pane-div"></section>
+  <section class="pane" id="pane-clock"></section>
+  <section class="pane" id="pane-shape"></section>
+</div>
+<script src="lib.js"></script>
+<script>
+const FOOD=[['🥭','আম','mangoes'],['🍌','কলা','bananas'],['🍬','চকলেট','sweets'],['🍪','বিস্কুট','biscuits'],['🍎','আপেল','apples'],['🎈','বেলুন','balloons'],['✏️','পেনসিল','pencils'],['🍊','কমলা','oranges']];
+const KIDS=['👦','👧','🧒','👶'];
+/* ---------- division ---------- */
+const QDIV={
+ 'dv-share':{ic:'🍽️',c:'#ef6c00',bn:'সমান ভাগ করো',en:'Share equally',make(st,api){
+  const k=HARD()?rand(3,4):rand(2,3),m=S.diff==='easy'?rand(1,3):HARD()?rand(3,6):rand(2,4),N=k*m,f=pick(FOOD);
+  head(st,`${N}টি ${f[1]} ${k}জন বন্ধুকে সমান ভাগ করে দাও। প্লেটে চাপ দিলে একটা করে যাবে।`,`Share ${N} ${f[2]} equally among ${k} friends. Tap a plate to give one.`,
+   `<div class="tray" id="tray"></div><div class="plates">${Array.from({length:k},(_,i)=>`<div class="plate" data-p="${i}"><span class="kid">${KIDS[i]}</span><div class="got"></div><div class="cnt">০</div></div>`).join('')}</div>`);
+  let left=N,done=false;const got=Array(k).fill(0);
+  const paint=()=>{st.querySelector('#tray').innerHTML=Array.from({length:left},()=>`<button>${f[0]}</button>`).join('')||`<span style="color:var(--muted);font-weight:700">${t('সব দেওয়া শেষ','All given')}</span>`;
+   st.querySelectorAll('.plate').forEach((p,i)=>{p.querySelector('.got').innerHTML=Array.from({length:got[i]},()=>`<button data-back="${i}">${f[0]}</button>`).join('');p.querySelector('.cnt').textContent=n(got[i])});
+   st.querySelectorAll('[data-back]').forEach(b=>b.onclick=e=>{e.stopPropagation();if(done)return;got[+b.dataset.back]--;left++;sfx.tap();paint()})};
+  st.querySelectorAll('.plate').forEach((p,i)=>p.onclick=()=>{if(done||!left)return;got[i]++;left--;sfx.pop();paint();
+   if(!left){if(got.every(x=>x===m)){done=true;api.ok();SAYQ=true;say(`${N}টি ${f[1]} ${k}জনকে সমান ভাগ করলে প্রত্যেকে ${m}টি পায়। ${N} ÷ ${k} = ${m}`,`${N} ${f[2]} shared by ${k} friends gives ${m} each. ${N} ÷ ${k} = ${m}`);SAYQ=false;
+     st.querySelector('.qtext').innerHTML+=`<div style="color:#2e7d32;font-size:1.4rem">${n(N)} ÷ ${n(k)} = ${n(m)}</div>`}
+    else api.bad(t('সবাই সমান পায়নি। কারো প্লেট থেকে ফেরত নাও','Not equal yet. Tap a fruit on a plate to take it back'))}});paint()}},
+ 'dv-q':{ic:'➗',c:'#6a1b9a',bn:'ভাগের অঙ্ক',en:'Division sums',make(st,api){
+  const k=S.diff==='easy'?2:HARD()?rand(2,9):rand(2,5),m=S.diff==='easy'?rand(1,5):HARD()?rand(2,10):rand(2,6),N=k*m,f=pick(FOOD);
+  choice(st,api,{bn:`${N}টি ${f[1]} ${k}জনকে সমান ভাগ দিলে প্রত্যেকে কয়টি পাবে? ${N} ÷ ${k} = ?`,en:`${N} ${f[2]} shared by ${k} people. How many each? ${N} ÷ ${k} = ?`,
+   visual:`<div class="group">${f[0].repeat(N)}</div><div style="font-size:30px">${KIDS.slice(0,Math.min(k,4)).join(' ')}${k>4?' …':''}</div>`,options:withOpts(m,[m-1,m+1,m+2,k,m*2,Math.max(1,m-2)].filter(x=>x>0)),answer:m,
+   onRight:()=>say(`${N} ÷ ${k} = ${m}। কারণ ${k} × ${m} = ${N}`,`${N} ÷ ${k} = ${m}, because ${k} × ${m} = ${N}`)})}},
+ 'dv-half':{ic:'🍕',c:'#00897b',bn:'অর্ধেক আর চার ভাগের এক',en:'Half and quarter',make(st,api){
+  const q=HARD()&&Math.random()<.5,d=q?4:2,m=rand(1,S.diff==='easy'?5:10),N=m*d,f=pick(FOOD);
+  choice(st,api,{bn:`${N}টি ${f[1]}র ${q?'চার ভাগের এক ভাগ':'অর্ধেক'} কয়টি?`,en:`What is ${q?'a quarter':'half'} of ${N} ${f[2]}?`,visual:`<div class="group">${f[0].repeat(N)}</div>`,
+   options:withOpts(m,[m+1,m-1,N,m*2,m+2].filter(x=>x>0)),answer:m,onRight:()=>say(`${N}কে ${d} ভাগ করলে ${m}`,`${N} divided by ${d} is ${m}`)})}}
+};
+function drawDiv(){const p=$('#pane-div');p.innerHTML=`<div class="learn"><h3>➗ ${t('ভাগ মানে সমান করে দেওয়া','Division means sharing equally')}</h3>
+ <div style="font-size:28px;text-align:center">🍬🍬🍬🍬🍬🍬 → 👦 🍬🍬🍬 · 👧 🍬🍬🍬</div>
+ <p style="margin:4px 0">${t('৬টি চকলেট ২ জনকে সমান ভাগ দিলে প্রত্যেকে ৩টি পায়। লিখি: ৬ ÷ ২ = ৩','6 sweets shared by 2 children: each gets 3. We write 6 ÷ 2 = 3')}</p>
+ <button class="bbtn" id="dvSay" style="padding:8px 14px;font-size:1rem">🔊 ${t('শোনো','Listen')}</button></div><div id="dvQ"></div>`;
+ $('#dvSay').onclick=()=>say('ভাগ মানে সমান করে দেওয়া। ৬টি চকলেট ২ জনকে সমান ভাগ দিলে প্রত্যেকে ৩টি পায়। ৬ ÷ ২ = ৩','Division means sharing equally. 6 sweets shared by 2 children gives 3 each. 6 ÷ 2 = 3');quizMenu(QDIV,$('#dvQ'))}
+
+/* ---------- clock ---------- */
+function clockSVG(h,m){const ha=((h%12)+m/60)*30,ma=m*6;let s=`<svg viewBox="0 0 200 200"><circle cx="100" cy="100" r="94" fill="#fff" stroke="#1e88e5" stroke-width="8"/>`;
+ for(let i=0;i<60;i++){const a=i*6*Math.PI/180,r1=i%5?84:78;s+=`<line x1="${100+r1*Math.sin(a)}" y1="${100-r1*Math.cos(a)}" x2="${100+88*Math.sin(a)}" y2="${100-88*Math.cos(a)}" stroke="${i%5?'#b0bec5':'#37474f'}" stroke-width="${i%5?1.5:3}"/>`}
+ for(let i=1;i<=12;i++){const a=i*30*Math.PI/180;s+=`<text x="${100+66*Math.sin(a)}" y="${100-66*Math.cos(a)+7}" text-anchor="middle" font-size="20" font-weight="700" fill="#263238" font-family="HindSiliguriLocal,sans-serif">${n(i)}</text>`}
+ s+=`<line x1="100" y1="100" x2="${100+42*Math.sin(ha*Math.PI/180)}" y2="${100-42*Math.cos(ha*Math.PI/180)}" stroke="#e53935" stroke-width="8" stroke-linecap="round"/>`;
+ s+=`<line x1="100" y1="100" x2="${100+70*Math.sin(ma*Math.PI/180)}" y2="${100-70*Math.cos(ma*Math.PI/180)}" stroke="#1e88e5" stroke-width="5" stroke-linecap="round"/><circle cx="100" cy="100" r="7" fill="#263238"/></svg>`;return s}
+const tStr=(h,m)=>`${n(h)}:${n(String(m).padStart(2,'0'))}`;
+function tWords(h,m){const nx=h%12+1;if(m===0)return[`${h}টা বাজে`,`${h} o'clock`];if(m===30)return[`সাড়ে ${h}টা`,`half past ${h}`];if(m===15)return[`সোয়া ${h}টা`,`quarter past ${h}`];if(m===45)return[`পৌনে ${nx}টা`,`quarter to ${nx}`];return[`${h}টা ${m} মিনিট`,`${h} ${String(m).padStart(2,'0')}`]}
+const pickM=()=>S.diff==='easy'?0:HARD()?rand(0,11)*5:pick([0,15,30,45]);
+const QCLK={
+ 'ck-read':{ic:'🕐',c:'#1e88e5',bn:'ঘড়ি দেখে বলো',en:'Read the clock',make(st,api){const h=rand(1,12),m=pickM();const ans=tStr(h,m);
+  const pool=[tStr(h%12+1,m),tStr(h,(m+30)%60),tStr((h+10)%12+1,m),tStr(m/5||12,h*5%60),tStr(h,(m+15)%60),tStr((h+5)%12+1,(m+45)%60)];
+  choice(st,api,{bn:'ঘড়িতে এখন কয়টা বাজে?',en:'What time does the clock show?',visual:`<div class="clockwrap">${clockSVG(h,m)}</div>`,options:withOpts(ans,pool),answer:ans,small:'1.6rem',
+   hint:t('ছোট লাল কাঁটা ঘণ্টা, বড় নীল কাঁটা মিনিট','Short red hand = hour, long blue hand = minutes'),onRight:()=>say(tWords(h,m)[0],tWords(h,m)[1])})}},
+ 'ck-set':{ic:'⏰',c:'#00838f',bn:'কাঁটা ঘুরিয়ে মেলাও',en:'Set the clock',make(st,api){const th=rand(1,12),tm=pickM();let h=12,m=0;const step=S.diff==='easy'?60:HARD()?5:15;
+  head(st,`ঘড়ির কাঁটা ঘুরিয়ে ${tWords(th,tm)[0]} করো`,`Move the hands to ${tWords(th,tm)[1]}`,`<div class="ckread">🎯 ${tStr(th,tm)}</div><div class="clockwrap" id="ck"></div><div class="ckbtns">
+   <button data-a="h-">🔴 ${t('ঘণ্টা','Hour')} ⟲</button><button data-a="h+">🔴 ${t('ঘণ্টা','Hour')} ⟳</button>${step<60?`<button data-a="m-">🔵 ${t('মিনিট','Min')} ⟲</button><button data-a="m+">🔵 ${t('মিনিট','Min')} ⟳</button>`:''}</div>
+   <div class="center"><button class="bbtn g" id="ckOk">✅ ${t('মিলেছে?','Check')}</button></div>`);
+  const paint=()=>{st.querySelector('#ck').innerHTML=clockSVG(h,m)};paint();let done=false;
+  st.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{if(done)return;const a=b.dataset.a;if(a==='h+')h=h%12+1;if(a==='h-')h=(h+10)%12+1;
+   if(a==='m+'){m+=step;if(m>=60){m-=60;h=h%12+1}}if(a==='m-'){m-=step;if(m<0){m+=60;h=(h+10)%12+1}}sfx.tap();paint()});
+  st.querySelector('#ckOk').onclick=()=>{if(done)return;if(h===th&&m===tm){done=true;api.ok()}else api.bad(h!==th?t('ঘণ্টার কাঁটা মেলেনি','Check the hour hand'):t('মিনিটের কাঁটা মেলেনি','Check the minute hand'))}}},
+ 'ck-day':{ic:'🌅',c:'#f9a825',bn:'কোন সময়ে কী করি',en:'Times of the day',make(st,api){const D=[['সকাল','morning','🌅'],['দুপুর','noon','🌞'],['বিকেল','afternoon','⛅'],['রাত','night','🌙']];
+  const A=[[0,'ঘুম থেকে উঠি','wake up','🛏️'],[0,'স্কুলে যাই','go to school','🎒'],[0,'নাস্তা করি','eat breakfast','🍳'],[1,'দুপুরের খাবার খাই','eat lunch','🍛'],[2,'মাঠে খেলি','play outside','⚽'],[2,'বিকেলের নাস্তা করি','have a snack','🍪'],[3,'ঘুমাতে যাই','go to bed','😴'],[3,'আকাশে তারা দেখি','see stars in the sky','⭐'],[3,'রাতের খাবার খাই','eat dinner','🍲']];
+  const a=pick(A);choice(st,api,{bn:`${a[1]} ${a[3]} — সাধারণত কখন?`,en:`When do we usually ${a[2]} ${a[3]}?`,visual:`<div style="font-size:70px">${a[3]}</div>`,options:withOpts(a[0],[0,1,2,3]),answer:a[0],render:i=>`${D[i][2]}<span style="font-size:1.1rem">${t(D[i][0],D[i][1])}</span>`,small:'1.6rem',onRight:()=>say(`${D[a[0]][0]}বেলা আমরা ${a[1]}`,`In the ${D[a[0]][1]} we ${a[2]}`)})}}
+};
+let EX={h:3,m:0};
+function drawClock(){const p=$('#pane-clock');p.innerHTML=`<div class="learn"><h3>🕐 ${t('ঘড়ি চেনো','Know your clock')}</h3><p style="margin:2px 0">${t('ছোট <b style="color:#e53935">লাল কাঁটা</b> ঘণ্টা দেখায়, বড় <b style="color:#1e88e5">নীল কাঁটা</b> মিনিট দেখায়। বোতাম চেপে নিজে ঘোরাও!','The short <b style="color:#e53935">red hand</b> shows hours, the long <b style="color:#1e88e5">blue hand</b> shows minutes. Turn them yourself!')}</p>
+ <div class="clockwrap" id="exc"></div><div class="ckread" id="exr"></div><div class="ckbtns"><button data-e="h">🔴 +১ ${t('ঘণ্টা','hour')}</button><button data-e="m">🔵 +১৫ ${t('মিনিট','min')}</button></div></div><div id="ckQ"></div>`;
+ const paint=(sp)=>{$('#exc').innerHTML=clockSVG(EX.h,EX.m);const w=tWords(EX.h,EX.m);$('#exr').innerHTML=`${tStr(EX.h,EX.m)} · ${t(w[0],w[1])}`;if(sp)say(w[0],w[1])};paint();
+ p.querySelectorAll('[data-e]').forEach(b=>b.onclick=()=>{if(b.dataset.e==='h')EX.h=EX.h%12+1;else{EX.m+=15;if(EX.m>=60){EX.m=0;EX.h=EX.h%12+1}}paint(true)});quizMenu(QCLK,$('#ckQ'))}
+
+/* ---------- shapes & patterns ---------- */
+const SH={circle:['বৃত্ত','Circle',0],square:['বর্গ','Square',4],triangle:['ত্রিভুজ','Triangle',3],rect:['আয়ত','Rectangle',4],star:['তারা','Star',10],oval:['ডিম্বাকার','Oval',0],heart:['হৃদয়','Heart',0],hexagon:['ষড়ভুজ','Hexagon',6],diamond:['রম্বস','Diamond',4],pentagon:['পঞ্চভুজ','Pentagon',5]};
+const SCOL=['#e53935','#1e88e5','#43a047','#fb8c00','#8e24aa','#00acc1','#f06292','#fdd835'];
+function poly(k,r=40,rot=-90){return Array.from({length:k},(_,i)=>{const a=(rot+i*360/k)*Math.PI/180;return(50+r*Math.cos(a)).toFixed(1)+','+(50+r*Math.sin(a)).toFixed(1)}).join(' ')}
+function shapeSVG(k,c){const b={circle:`<circle cx="50" cy="50" r="40"/>`,square:`<rect x="12" y="12" width="76" height="76"/>`,triangle:`<polygon points="50,10 92,86 8,86"/>`,rect:`<rect x="4" y="26" width="92" height="48"/>`,
+ star:`<polygon points="${Array.from({length:10},(_,i)=>{const a=(-90+i*36)*Math.PI/180,r=i%2?18:44;return(50+r*Math.cos(a)).toFixed(1)+','+(52+r*Math.sin(a)).toFixed(1)}).join(' ')}"/>`,oval:`<ellipse cx="50" cy="50" rx="44" ry="28"/>`,
+ heart:`<path d="M50 88C20 66 6 50 6 32 6 18 17 8 30 8c9 0 16 5 20 12 4-7 11-12 20-12 13 0 24 10 24 24 0 18-14 34-44 56z"/>`,hexagon:`<polygon points="${poly(6,42,0)}"/>`,diamond:`<polygon points="50,6 86,50 50,94 14,50"/>`,pentagon:`<polygon points="${poly(5,42)}"/>`}[k];
+ return `<svg viewBox="0 0 100 100"><g fill="${c}" stroke="rgba(0,0,0,.25)" stroke-width="3">${b}</g></svg>`}
+const PAT=[['🍎','🍌'],['🔴','🔵'],['⭐','🌙'],['🐱','🐶'],['🟩','🟨','🟥'],['🚗','🚌','🚲'],['🌸','🌸','🍃'],['⚽','🏀','🏀'],['😀','😢'],['☀️','⛅','🌧️'],['🔺','🟦','🟦','🔺']];
+const QSH={
+ 'pt-shape':{ic:'🔷',c:'#3949ab',bn:'আকৃতি চিনি',en:'Name the shape',make(st,api){const keys=Object.keys(SH).slice(0,S.diff==='easy'?4:HARD()?10:7);const k=pick(keys),c=pick(SCOL);
+  if(Math.random()<.5)choice(st,api,{bn:'এটা কোন আকৃতি?',en:'What shape is this?',visual:`<div style="width:130px;margin:auto">${shapeSVG(k,c)}</div>`,options:withOpts(k,keys),answer:k,render:v=>bi(SH[v]),small:'1.3rem',onRight:()=>sayShape(k)});
+  else choice(st,api,{bn:`কোনটা ${SH[k][0]}?`,en:`Which one is a ${SH[k][1].toLowerCase()}?`,options:withOpts(k,keys),answer:k,render:v=>shapeSVG(v,c),onRight:()=>sayShape(k)})}},
+ 'pt-next':{ic:'🔁',c:'#c2185b',bn:'পরে কী আসবে?',en:'What comes next?',make(st,api){const P=pick(PAT.slice(0,S.diff==='easy'?4:PAT.length));const len=P.length*2+rand(0,P.length-1);const seq=Array.from({length:len},(_,i)=>P[i%P.length]);const ans=P[len%P.length];
+  const pool=[...new Set([...P,...pick(PAT.filter(x=>x!==P))])];
+  choice(st,api,{bn:'নকশাটা দেখো। প্রশ্নবোধক জায়গায় কী বসবে?',en:'Look at the pattern. What goes in the empty box?',visual:`<div class="patt">${seq.map(x=>`<span>${x}</span>`).join('')}<span class="q">?</span></div>`,options:withOpts(ans,pool),answer:ans,render:v=>v,hint:t('শুরু থেকে আবার দেখো, কোনগুলো ঘুরে ঘুরে আসছে?','Look again from the start: what repeats?')})}},
+ 'pt-num':{ic:'🔢',c:'#2e7d32',bn:'সংখ্যার নকশা',en:'Number patterns',make(st,api){const steps=S.diff==='easy'?[1]:HARD()?[2,3,4,5,10,-2,-5]:[1,2,5,10,-1];const d=pick(steps);const a0=d<0?rand(Math.abs(d)*5,Math.abs(d)*5+20):rand(0,d>2?20:10);
+  const seq=Array.from({length:4},(_,i)=>a0+i*d),ans=a0+4*d;
+  choice(st,api,{bn:'পরের সংখ্যা কোনটা?',en:'Which number comes next?',visual:`<div class="patt">${seq.map(x=>`<span>${n(x)}</span>`).join('<span>,</span>')}<span>,</span><span class="q">?</span></div>`,options:withOpts(ans,[ans+1,ans-1,ans+d,ans-d,ans+2].filter(x=>x>=0&&x!==ans)),answer:ans,
+   onRight:()=>say(`প্রতিবার ${Math.abs(d)} করে ${d>0?'বাড়ছে':'কমছে'}`,`It ${d>0?'goes up':'goes down'} by ${Math.abs(d)} each time`)})}}
+};
+function sayShape(k){const s=SH[k];say(s[2]?`এটা ${s[0]}। এর ${s[2]===10?'পাঁচটা কোণা':s[2]+'টি বাহু'}`:`এটা ${s[0]}`,s[2]?`This is a ${s[1]}. It has ${s[2]===10?'five points':s[2]+' sides'}`:`This is a ${s[1]}`)}
+function drawShape(){const p=$('#pane-shape');p.innerHTML=`<div class="learn"><h3>🔷 ${t('আকৃতি চিনি — চাপ দিয়ে শোনো','Shapes — tap to hear')}</h3><div class="shapes">${Object.keys(SH).map((k,i)=>`<button data-k="${k}">${shapeSVG(k,SCOL[i%SCOL.length])}${t(SH[k][0],SH[k][1])}</button>`).join('')}</div></div><div id="shQ"></div>`;
+ p.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>sayShape(b.dataset.k));quizMenu(QSH,$('#shQ'))}
+
+let T;const SHOW={div:drawDiv,clock:drawClock,shape:drawShape};
+chrome('ভাগ, ঘড়ি ও আকৃতি','Sharing, Clock & Shapes',()=>{T.draw();SHOW[T.cur]()});
+T=tabs([{id:'div',ic:'➗',bn:'ভাগ',en:'Sharing'},{id:'clock',ic:'🕐',bn:'ঘড়ি দেখা',en:'Clock'},{id:'shape',ic:'🔷',bn:'আকৃতি ও নকশা',en:'Shapes & patterns'}],id=>SHOW[id]());
+</script>
+</body>
+</html>

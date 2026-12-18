@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#8e24aa">
+<title>মজার খেলা · Fun Games</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:var(--sh)}
+.chips button.on{background:#8e24aa;color:#fff}
+.mem{display:grid;gap:8px;margin:10px auto;max-width:480px}
+.mc{aspect-ratio:3/4;perspective:600px;background:none;padding:0}
+.mc .in{position:relative;width:100%;height:100%;transition:transform .45s;transform-style:preserve-3d}
+.mc.open .in,.mc.got .in{transform:rotateY(180deg)}
+.mc .f,.mc .b{position:absolute;inset:0;border-radius:14px;display:flex;align-items:center;justify-content:center;backface-visibility:hidden;-webkit-backface-visibility:hidden;box-shadow:var(--sh)}
+.mc .f{background:linear-gradient(135deg,#ab47bc,#7e57c2);color:#fff;font-size:30px}
+.mc .b{background:#fff;transform:rotateY(180deg);font-size:clamp(22px,8vw,44px);font-weight:800;flex-direction:column;line-height:1.05;text-align:center;padding:2px}
+.mc .b small{font-size:.75rem;color:var(--muted);font-weight:700}
+.mc.got .b{background:#e8f5e9;outline:3px solid #43a047}
+.minfo{display:flex;justify-content:center;gap:14px;font-weight:800}
+.bubble{display:inline-block;background:#fff;border-radius:24px;padding:10px 18px;font-size:1.8rem;font-weight:800;box-shadow:var(--sh);position:relative;margin:6px}
+.cbox{display:flex;flex-direction:column;align-items:center;gap:8px}
+.cbox svg{width:min(90vw,380px);height:auto;background:#fff;border-radius:20px;box-shadow:var(--sh);touch-action:manipulation}
+.cbox svg [data-r]{cursor:pointer;stroke:#263238;stroke-width:2.5;stroke-linejoin:round}
+.pal{display:flex;flex-wrap:wrap;gap:6px;justify-content:center;max-width:400px}
+.pal i{width:34px;height:34px;border-radius:50%;display:block;border:3px solid #fff;box-shadow:var(--sh);cursor:pointer}
+.pal i.on{outline:3px solid #263238;transform:scale(1.12)}
+.pics{display:flex;gap:6px;overflow-x:auto;padding:4px 2px 8px}
+.pics button{flex:none;background:#fff;border-radius:14px;padding:6px 10px;box-shadow:var(--sh);font-size:1.6rem}
+.pics button.on{outline:3px solid #8e24aa}
+.tbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.tbtns button{background:#fff;border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:var(--sh)}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="tabs"></div>
+  <section class="pane" id="pane-mem"></section>
+  <section class="pane" id="pane-animal"></section>
+  <section class="pane" id="pane-color"></section>
+</div>
+<script src="lib.js"></script>
+<script>
+/* ---------- memory cards ---------- */
+const MEMSETS={
+ pic:{ic:'🍎',bn:'ছবি জোড়া',en:'Picture pairs',pairs:[['🍎','আপেল','apple'],['🍌','কলা','banana'],['🐱','বিড়াল','cat'],['🐶','কুকুর','dog'],['🚗','গাড়ি','car'],['⭐','তারা','star'],['🌸','ফুল','flower'],['🐟','মাছ','fish'],['🦋','প্রজাপতি','butterfly'],['🐘','হাতি','elephant'],['🥭','আম','mango'],['⛵','নৌকা','boat']].map(x=>[x,x])},
+ bn:{ic:'অ',bn:'অক্ষর ↔ ছবি',en:'Bangla letter ↔ picture',pairs:[['অ','🐍','অজগর'],['আ','🥭','আম'],['ক','🍌','কলা'],['গ','🐄','গরু'],['ম','🐟','মাছ'],['ফ','🌸','ফুল'],['ব','📖','বই'],['হ','🦆','হাঁস'],['প','🐦','পাখি'],['ন','⛵','নৌকা'],['চ','👓','চশমা'],['ঘ','⏰','ঘড়ি']].map(x=>[[x[0],x[2],x[2]],[x[1],x[2],x[2]]])},
+ en:{ic:'A',bn:'ABC ↔ ছবি',en:'ABC ↔ picture',pairs:[['A','🍎','Apple'],['B','⚽','Ball'],['C','🐱','Cat'],['D','🐶','Dog'],['E','🥚','Egg'],['F','🐟','Fish'],['K','🪁','Kite'],['L','🦁','Lion'],['M','🐒','Monkey'],['S','☀️','Sun'],['T','🐯','Tiger'],['Z','🦓','Zebra']].map(x=>[[x[0],x[2],x[2]],[x[1],x[2],x[2]]])},
+ num:{ic:'৩',bn:'সংখ্যা ↔ গোনা',en:'Number ↔ count',pairs:[1,2,3,4,5,6,7,8,9,10].map(k=>{const e=['🍎','⭐','🐤','🍬','🎈'][k%5];return[[n(k),String(k),String(k),true],[e.repeat(k),String(k),String(k)]]})}
+};
+let MS=S.memSet||'pic',M=null;
+function drawMem(){const p=$('#pane-mem');const sz={easy:3,mid:6,hard:8}[S.diff||'mid'];
+ p.innerHTML=`<div class="chips">${Object.entries(MEMSETS).map(([k,s])=>`<button data-m="${k}" class="${k===MS?'on':''}">${s.ic} ${t(s.bn,s.en)}</button>`).join('')}</div>
+ <div class="chips">${[['easy','🙂','সহজ','Easy'],['mid','😎','মাঝারি','Medium'],['hard','🔥','কঠিন','Hard']].map(d=>`<button data-d="${d[0]}" class="${(S.diff||'mid')===d[0]?'on':''}">${d[1]} ${t(d[2],d[3])}</button>`).join('')}</div>
+ <div class="minfo"><span id="mMoves"></span><span id="mPairs"></span></div><div class="mem" id="mem"></div>`;
+ p.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{MS=b.dataset.m;S.memSet=MS;save();drawMem()});
+ p.querySelectorAll('[data-d]').forEach(b=>b.onclick=()=>{S.diff=b.dataset.d;save();drawMem()});
+ const set=MEMSETS[MS];let pairs=shuffle(set.pairs).slice(0,Math.min(sz,set.pairs.length));
+ const cards=shuffle(pairs.flatMap((pr,i)=>pr.map(c=>({c,i}))));M={cards,open:[],got:0,moves:0,total:pairs.length,lock:false};
+ const cols=cards.length<=6?3:4;$('#mem').style.gridTemplateColumns=`repeat(${cols},1fr)`;
+ $('#mem').innerHTML=cards.map((x,j)=>`<button class="mc" data-j="${j}"><div class="in"><div class="f">❓</div><div class="b"><span style="${x.c[0].length>4?'font-size:clamp(12px,3.6vw,20px);word-break:break-all':''}">${x.c[0]}</span>${MS==='pic'?`<small>${t(x.c[1],x.c[2])}</small>`:''}</div></div></button>`).join('');
+ $$('#mem .mc').forEach(b=>b.onclick=()=>flip(b));setLog('fun:mem-'+MS,['🃏 মেমোরি: '+set.bn,'🃏 Memory: '+set.en]);gameClock($('#bar'));info()}
+function info(){$('#mMoves').textContent=t(`চাল: ${n(M.moves)}`,`Moves: ${M.moves}`);$('#mPairs').textContent=t(`জোড়া: ${n(M.got)}/${n(M.total)}`,`Pairs: ${M.got}/${M.total}`)}
+function flip(b){if(M.lock||b.classList.contains('open')||b.classList.contains('got'))return;b.classList.add('open');sfx.tap();M.open.push(b);
+ if(M.open.length<2)return;M.moves++;const[a,c]=M.open;const A=M.cards[+a.dataset.j],C=M.cards[+c.dataset.j];M.lock=true;
+ if(A.i===C.i){setTimeout(()=>{a.classList.add('got');c.classList.add('got');M.open=[];M.lock=false;M.got++;sfx.ok();burstAt(c);const w=A.c;
+   if(MS==='en')say(`${w[1]}`,`${w[1][0]} for ${w[1]}`,{lang:'en'});else if(MS==='num')say(`${w[1]}`,`${w[1]}`);else say(w[1],w[2]);
+   info();if(M.got===M.total)memWin()},450)}
+ else{setTimeout(()=>{a.classList.remove('open');c.classList.remove('open');M.open=[];M.lock=false},1000)}info()}
+function memWin(){stopClock();const best=M.total,stars=M.moves<=best+2?3:M.moves<=best*2?2:1;logHit(true);const id='mem-'+MS;const st=S.games[id]||(S.games[id]={best:0,plays:0});st.plays++;st.best=Math.max(st.best,stars);S.stars+=stars;save();
+ setTimeout(()=>{sfx.win();confetti();cheer();const box=document.createElement('div');box.className='center';box.innerHTML=`<div style="font-size:44px">${[1,2,3].map(i=>i<=stars?'⭐':'☆').join('')}</div><h2>${t(`${n(M.moves)} চালে সব জোড়া মিলেছে!`,`All pairs in ${M.moves} moves!`)}</h2><p>⏱️ ${timeTaken()}</p><button class="bbtn g" id="mAgain">🔁 ${t('আবার খেলি','Play again')}</button>`;$('#pane-mem').appendChild(box);$('#mAgain').onclick=drawMem;box.scrollIntoView({behavior:'smooth'})},900)}
+
+/* ---------- animals: sounds + homes ---------- */
+const ANI=[['🐄','গরু','Cow','হাম্বা হাম্বা','Moo moo','গোয়ালঘর','cowshed','🛖'],['🐶','কুকুর','Dog','ঘেউ ঘেউ','Woof woof','কুকুরের ঘর','kennel','🏠'],['🐱','বিড়াল','Cat','মিউ মিউ','Meow meow','ঘরে, মানুষের সাথে','our house','🏡'],
+ ['🐓','মোরগ','Rooster','কুক্কুরু কু','Cock-a-doodle-doo','খোঁয়াড়','coop','🛖'],['🦆','হাঁস','Duck','প্যাঁক প্যাঁক','Quack quack','পুকুর','pond','💧'],['🐐','ছাগল','Goat','ম্যা ম্যা','Baa baa','খোঁয়াড়','pen','🛖'],
+ ['🐯','বাঘ','Tiger','হালুম','Roar','সুন্দরবন','forest','🌳'],['🐭','ইঁদুর','Mouse','চিঁ চিঁ','Squeak squeak','গর্ত','hole','🕳️'],['🐦‍⬛','কাক','Crow','কা কা','Caw caw','গাছের বাসা','nest','🪺'],
+ ['🐸','ব্যাঙ','Frog','ঘ্যাঙর ঘ্যাঙ','Ribbit ribbit','পুকুরপাড়','pond','💧'],['🐴','ঘোড়া','Horse','চিঁহি চিঁহি','Neigh','আস্তাবল','stable','🛖'],['🐝','মৌমাছি','Bee','ভনভন গুনগুন','Buzz buzz','মৌচাক','beehive','🍯'],
+ ['🐘','হাতি','Elephant','প্যাঁ-ও','Toot toot','বন','forest','🌳'],['🦉','পেঁচা','Owl','হুতুম হুতুম','Hoo hoo','গাছের কোটর','tree hole','🌳'],['🐑','ভেড়া','Sheep','ব্যা ব্যা','Baa','খোঁয়াড়','pen','🛖'],['🐟','মাছ','Fish','(কোনো ডাক নেই, শুধু বুদবুদ!)','(no sound, just bubbles!)','নদী আর পুকুর','river','🌊'],['🕷️','মাকড়সা','Spider','(চুপচাপ)','(quiet)','জাল','web','🕸️']];
+const QANI={
+ 'an-sound':{ic:'🔊',c:'#6a1b9a',bn:'কে ডাকে?',en:'Who makes this sound?',make(st,api){const pool=ANI.slice(0,15).filter(a=>!a[3].startsWith('('));const a=pick(pool);
+  choice(st,api,{bn:`শোনো: ${a[3]}! কে এভাবে ডাকে?`,en:`Listen: ${a[4]}! Who says this?`,visual:`<div class="bubble">🗨️ ${t(a[3],a[4])}</div>`,options:withOpts(a[0],pool.map(x=>x[0])),answer:a[0],render:v=>{const x=ANI.find(y=>y[0]===v);return `${v}<small>${t(x[1],x[2])}</small>`},
+   onRight:()=>say(`${a[1]} ডাকে ${a[3]}`,`The ${a[2].toLowerCase()} says ${a[4]}`)})}},
+ 'an-hear':{ic:'🐮',c:'#00897b',bn:'কী বলে ডাকে?',en:'What does it say?',make(st,api){const pool=ANI.slice(0,15).filter(a=>!a[3].startsWith('('));const a=pick(pool);
+  choice(st,api,{bn:`${a[1]} কী বলে ডাকে?`,en:`What does the ${a[2].toLowerCase()} say?`,visual:`<div style="font-size:90px">${a[0]}</div>`,options:withOpts(a[3],pool.map(x=>x[3])),answer:a[3],render:v=>{const x=ANI.find(y=>y[3]===v);return `<span style="font-size:1.2rem">${t(x[3],x[4])}</span>`},onRight:()=>say(`${a[1]} ডাকে ${a[3]}`,`The ${a[2].toLowerCase()} says ${a[4]}`)})}},
+ 'an-home':{ic:'🏠',c:'#ef6c00',bn:'কে কোথায় থাকে?',en:'Animal homes',make(st,api){const a=pick(ANI);const homes=[...new Set(ANI.map(x=>x[5]))];
+  choice(st,api,{bn:`${a[1]} কোথায় থাকে?`,en:`Where does the ${a[2].toLowerCase()} live?`,visual:`<div style="font-size:90px">${a[0]}</div>`,options:withOpts(a[5],homes),answer:a[5],render:v=>{const x=ANI.find(y=>y[5]===v);return `${x[7]}<span style="font-size:1rem">${t(x[5],x[6])}</span>`},small:'1.6rem',onRight:()=>say(`${a[1]} থাকে ${a[5]}`,`The ${a[2].toLowerCase()} lives in a ${a[6]}`)})}}
+};
+function drawAnimal(){const p=$('#pane-animal');p.innerHTML=`<p class="center" style="color:var(--muted);margin:4px 0">${t('প্রাণীর ছবিতে চাপ দিয়ে তার ডাক শোনো','Tap an animal to hear its sound')}</p>
+ <div style="display:flex;flex-wrap:wrap;gap:6px;justify-content:center;margin-bottom:12px">${ANI.map((a,i)=>`<button class="opt" style="min-height:62px;width:74px;font-size:34px" data-a="${i}">${a[0]}<small>${t(a[1],a[2])}</small></button>`).join('')}</div><div id="anQ"></div>`;
+ p.querySelectorAll('[data-a]').forEach(b=>b.onclick=()=>{const a=ANI[+b.dataset.a];buddy(`${a[0]} ${t(a[3],a[4])}`,'ok');say(`${a[1]} ডাকে, ${a[3]}`,`The ${a[2].toLowerCase()} says ${a[4]}`)});quizMenu(QANI,$('#anQ'))}
+
+/* ---------- colouring ---------- */
+const PAL=['#e53935','#fb8c00','#fdd835','#43a047','#006a4e','#1e88e5','#8e24aa','#f06292','#8d6e63','#000000','#9e9e9e','#ffffff'];
+const PICS=[
+ {e:'🇧🇩',bn:'বাংলাদেশের পতাকা',en:'Flag of Bangladesh',check:{a:'#006a4e',b:'#e53935'},svg:`<rect x="10" y="20" width="4" height="170" fill="#795548"/><rect data-r="a" x="14" y="30" width="170" height="102" fill="#fff"/><circle data-r="b" cx="90" cy="81" r="34" fill="#fff"/>`},
+ {e:'🏠',bn:'বাড়ি',en:'House',svg:`<rect data-r="1" x="0" y="160" width="200" height="40" fill="#fff"/><polygon data-r="2" points="30,95 100,40 170,95" fill="#fff"/><rect data-r="3" x="42" y="95" width="116" height="70" fill="#fff"/><rect data-r="4" x="86" y="120" width="28" height="45" fill="#fff"/><rect data-r="5" x="52" y="108" width="24" height="22" fill="#fff"/><rect data-r="6" x="124" y="108" width="24" height="22" fill="#fff"/><circle data-r="7" cx="170" cy="28" r="16" fill="#fff"/>`},
+ {e:'🍎',bn:'আপেল',en:'Apple',svg:`<path data-r="1" d="M100 60c-20-14-62-12-66 32-4 46 34 88 66 74 32 14 70-28 66-74-4-44-46-46-66-32z" fill="#fff"/><rect data-r="2" x="96" y="28" width="8" height="34" rx="4" fill="#fff"/><path data-r="3" d="M104 50c10-16 34-20 44-12-8 14-30 20-44 12z" fill="#fff"/>`},
+ {e:'🐟',bn:'মাছ',en:'Fish',svg:`<path data-r="1" d="M40 100c30-46 100-50 130 0-30 50-100 46-130 0z" fill="#fff"/><path data-r="2" d="M40 100L8 70v60z" fill="#fff"/><path data-r="3" d="M90 60c10-20 40-20 50 0z" fill="#fff"/><circle data-r="4" cx="145" cy="92" r="7" fill="#fff"/><path data-r="5" d="M0 175q25-12 50 0t50 0 50 0 50 0V200H0z" fill="#fff"/>`},
+ {e:'🌸',bn:'ফুল',en:'Flower',svg:`<rect data-r="1" x="96" y="110" width="8" height="80" fill="#fff"/><path data-r="2" d="M104 160c20-20 44-16 50-10-14 16-36 18-50 10z" fill="#fff"/>${[0,72,144,216,288].map((a,i)=>`<ellipse data-r="p${i}" cx="${100+30*Math.sin(a*Math.PI/180)}" cy="${80-30*Math.cos(a*Math.PI/180)}" rx="20" ry="26" transform="rotate(${a} ${100+30*Math.sin(a*Math.PI/180)} ${80-30*Math.cos(a*Math.PI/180)})" fill="#fff"/>`).join('')}<circle data-r="c" cx="100" cy="80" r="18" fill="#fff"/>`},
+ {e:'🦋',bn:'প্রজাপতি',en:'Butterfly',svg:`<path data-r="1" d="M98 90C70 40 20 40 24 76c2 22 40 30 74 20z" fill="#fff"/><path data-r="2" d="M102 90c28-50 78-50 74-14-2 22-40 30-74 20z" fill="#fff"/><path data-r="3" d="M98 100c-30 0-60 20-48 44 10 18 40 4 48-30z" fill="#fff"/><path data-r="4" d="M102 100c30 0 60 20 48 44-10 18-40 4-48-30z" fill="#fff"/><ellipse data-r="5" cx="100" cy="100" rx="7" ry="40" fill="#fff"/><circle data-r="6" cx="56" cy="74" r="10" fill="#fff"/><circle data-r="7" cx="144" cy="74" r="10" fill="#fff"/>`},
+ {e:'⛵',bn:'নৌকা',en:'Boat',svg:`<rect data-r="1" x="0" y="0" width="200" height="140" fill="#fff"/><circle data-r="2" cx="160" cy="36" r="18" fill="#fff"/><path data-r="3" d="M30 130h140l-22 30H52z" fill="#fff"/><rect data-r="4" x="98" y="40" width="5" height="90" fill="#fff"/><polygon data-r="5" points="103,44 103,120 160,120" fill="#fff"/><polygon data-r="6" points="98,52 98,120 52,120" fill="#fff"/><path data-r="7" d="M0 150q25-10 50 0t50 0 50 0 50 0V200H0z" fill="#fff"/>`},
+ {e:'🌳',bn:'গাছ আর সূর্য',en:'Tree and sun',svg:`<rect data-r="1" x="0" y="0" width="200" height="160" fill="#fff"/><rect data-r="2" x="0" y="160" width="200" height="40" fill="#fff"/><rect data-r="3" x="88" y="110" width="24" height="60" fill="#fff"/><circle data-r="4" cx="100" cy="84" r="44" fill="#fff"/><circle data-r="5" cx="36" cy="36" r="20" fill="#fff"/><circle data-r="6" cx="84" cy="74" r="6" fill="#fff"/><circle data-r="7" cx="118" cy="96" r="6" fill="#fff"/><circle data-r="8" cx="106" cy="60" r="6" fill="#fff"/>`},
+ {e:'🍦',bn:'আইসক্রিম',en:'Ice cream',svg:`<polygon data-r="1" points="64,96 136,96 100,190" fill="#fff"/><circle data-r="2" cx="78" cy="84" r="26" fill="#fff"/><circle data-r="3" cx="122" cy="84" r="26" fill="#fff"/><circle data-r="4" cx="100" cy="56" r="28" fill="#fff"/><circle data-r="5" cx="100" cy="24" r="8" fill="#fff"/>`},
+ {e:'🚗',bn:'গাড়ি',en:'Car',svg:`<rect data-r="1" x="0" y="168" width="200" height="32" fill="#fff"/><path data-r="2" d="M20 140v-24c0-8 6-14 14-14h20l20-26h56l20 26h16c8 0 14 6 14 14v24z" fill="#fff"/><path data-r="3" d="M80 82h20v20H64z" fill="#fff"/><path data-r="4" d="M108 82h18l16 20h-34z" fill="#fff"/><circle data-r="5" cx="56" cy="146" r="18" fill="#fff"/><circle data-r="6" cx="148" cy="146" r="18" fill="#fff"/>`}
+];
+let pcol='#e53935',pic=0;
+function drawColor(){const p=$('#pane-color');const P=PICS[pic];
+ p.innerHTML=`<div class="pics">${PICS.map((x,i)=>`<button data-i="${i}" class="${i===pic?'on':''}">${x.e}</button>`).join('')}</div>
+ <div class="cbox"><b>${t(P.bn,P.en)}</b>${P.check?`<small style="color:var(--muted)">${t('আসল রং দিয়ে পতাকাটা রং করো!','Colour the flag with its real colours!')}</small>`:''}<svg viewBox="0 0 200 200" id="cv">${P.svg}</svg>
+ <div class="pal">${PAL.map(c=>`<i data-c="${c}" style="background:${c}" class="${c===pcol?'on':''}"></i>`).join('')}</div>
+ <div class="tbtns"><button id="cClr">🧽 ${t('মুছি','Clear')}</button><button id="cDone" style="background:#43a047;color:#fff">✨ ${t('শেষ!','Done!')}</button></div></div>`;
+ p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{pic=+b.dataset.i;drawColor()});
+ p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{pcol=b.dataset.c;p.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b));sfx.tap()});
+ p.querySelectorAll('#cv [data-r]').forEach(r=>r.onclick=e=>{r.setAttribute('fill',pcol);sfx.pop();sparkle(e.clientX,e.clientY,5);
+  if(P.check&&Object.entries(P.check).every(([k,c])=>(p.querySelector(`#cv [data-r="${k}"]`).getAttribute('fill')||'').toLowerCase()===c)){sfx.ok();cheer();confetti();say('বাহ! সবুজের মাঝে লাল বৃত্ত, এটাই আমাদের বাংলাদেশের পতাকা!','Wow! A red circle on green: the flag of Bangladesh!')}});
+ $('#cClr').onclick=drawColor;$('#cDone').onclick=()=>{const filled=[...p.querySelectorAll('#cv [data-r]')].filter(r=>r.getAttribute('fill')!=='#fff').length;if(!filled){oops(t('আগে রং করো','Colour it first'));return}sfx.win();confetti();cheer();S.stars++;save()};
+ setLog('fun:color',['🎨 রং করি','🎨 Colouring']);say(`চলো ${P.bn} রং করি!`,`Let's colour the ${P.en.toLowerCase()}!`)}
+
+let T;const SHOW={mem:drawMem,animal:drawAnimal,color:drawColor};
+chrome('মজার খেলা','Fun Games',()=>{T.draw();SHOW[T.cur]()});
+T=tabs([{id:'mem',ic:'🃏',bn:'মেমোরি কার্ড',en:'Memory cards'},{id:'animal',ic:'🐄',bn:'পশুপাখি',en:'Animals'},{id:'color',ic:'🎨',bn:'রং করি',en:'Colouring'}],id=>SHOW[id]());
+</script>
+</body>
+</html>

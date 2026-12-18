@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#ff9800">
+<title>অক্ষর ও শব্দ · Letters & Words</title>
+<link rel="stylesheet" href="lib.css">
+<link rel="icon" href="images/icon-192.png">
+<style>
+.chips{display:flex;gap:6px;flex-wrap:wrap;justify-content:center;margin:6px 0}
+.chips button{background:#fff;border-radius:999px;padding:7px 13px;font-weight:700;box-shadow:var(--sh)}
+.chips button.on{background:#ff9800;color:#fff}
+.strip{display:flex;gap:6px;overflow-x:auto;padding:6px 2px 10px;scrollbar-width:thin}
+.strip button{flex:none;min-width:44px;height:44px;border-radius:12px;background:#fff;box-shadow:var(--sh);font-size:1.35rem;font-weight:700;position:relative}
+.strip button.on{background:#ffe0b2;outline:3px solid #ff9800}
+.strip button.done::after{content:'✓';position:absolute;top:-4px;right:-2px;font-size:.7rem;background:#43a047;color:#fff;border-radius:50%;width:16px;height:16px;line-height:16px}
+.trace{display:flex;gap:12px;align-items:center;justify-content:center;flex-wrap:wrap}
+.tbox{position:relative;width:min(88vw,360px);aspect-ratio:1;background:#fff;border-radius:22px;box-shadow:var(--sh);touch-action:none;overflow:hidden;background-image:linear-gradient(#e3f2fd 1px,transparent 1px);background-size:100% 25%}
+.tbox canvas{position:absolute;inset:0;width:100%;height:100%}
+.tside{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:120px}
+.tside .em{font-size:64px;line-height:1}
+.tside .wd{font-size:1.4rem;font-weight:800}
+.colors{display:flex;gap:6px;justify-content:center;margin:8px 0}
+.colors i{width:30px;height:30px;border-radius:50%;display:block;box-shadow:var(--sh);border:3px solid #fff;cursor:pointer}
+.colors i.on{outline:3px solid #3b2a1a}
+.tbtns{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:8px 0}
+.tbtns button{background:#fff;border-radius:14px;padding:10px 14px;font-weight:800;box-shadow:var(--sh);font-size:1rem}
+.tbtns button.go{background:#43a047;color:#fff}
+.wb-pic{font-size:90px;text-align:center;line-height:1.1;margin:4px 0}
+.wb-mean{text-align:center;color:var(--muted);font-weight:700;min-height:1.5em}
+.slots{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:10px 0}
+.slots span{min-width:52px;height:60px;border-radius:14px;border:3px dashed #ffb74d;background:#fff8e1;display:flex;align-items:center;justify-content:center;font-size:1.9rem;font-weight:800;padding:0 6px}
+.slots span.f{border-style:solid;border-color:#43a047;background:#e8f5e9;animation:pop .3s}
+.tiles{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin:12px 0}
+.tiles button{min-width:58px;height:62px;border-radius:16px;background:#fff;box-shadow:0 5px 0 #e0cfb5;font-size:1.9rem;font-weight:800;padding:0 8px}
+.tiles button.used{visibility:hidden}
+.tiles button.bad{animation:shk .45s;background:#ffebee}
+.tiles button.hint{animation:glow 1s 2}
+@keyframes shk{25%{transform:translateX(-6px)}75%{transform:translateX(6px)}}
+@keyframes glow{50%{background:#fff59d;transform:scale(1.12)}}
+@keyframes pop{50%{transform:scale(1.15)}}
+.dots{display:flex;gap:5px;justify-content:center;margin:6px 0}
+.dots i{width:12px;height:12px;border-radius:50%;background:#e0e0e0}
+.dots i.d{background:#43a047}.dots i.x{background:#ffa726}.dots i.c{background:#1e88e5}
+.stories{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px}
+.story-card{background:#fff;border-radius:20px;padding:14px 10px;box-shadow:var(--sh);text-align:center;font-weight:800}
+.story-card .e{font-size:46px;display:block}
+.story-card small{display:block;color:var(--muted);font-weight:600}
+.book{background:#fffdf5;border-radius:20px;padding:14px 16px;box-shadow:var(--sh);border-left:8px solid #ffb74d}
+.book h2{margin:0 0 4px;text-align:center}
+.book .ill{font-size:56px;text-align:center;letter-spacing:6px}
+.book p{font-size:1.25rem;line-height:1.7;margin:6px 0;padding:2px 6px;border-radius:10px;cursor:pointer}
+.book p small{display:block;font-size:.85rem;color:var(--muted);line-height:1.3}
+.book p.now{background:#fff3cd}
+.book p .w.now{background:#ffd54f;border-radius:6px}
+.moral{background:#e8f5e9;border-radius:14px;padding:8px 12px;font-weight:800;text-align:center;margin-top:8px}
+.center h1{margin:6px 0}
+.bigstars{font-size:44px}
+</style>
+</head>
+<body class="page">
+<div class="wrap">
+  <div id="bar"></div>
+  <div id="tabs"></div>
+  <section class="pane" id="pane-write"></section>
+  <section class="pane" id="pane-words"></section>
+  <section class="pane" id="pane-story"></section>
+</div>
+<script src="lib.js"></script>
+<script>
+/* ---------- letters to trace ---------- */
+const SETS={
+ sor:{bn:'স্বরবর্ণ',en:'Bangla vowels',lang:'bn',items:[['অ','অজগর','🐍','python'],['আ','আম','🥭','mango'],['ই','ইঁদুর','🐭','mouse'],['ঈ','ঈগল','🦅','eagle'],['উ','উট','🐪','camel'],['ঊ','ঊষা','🌅','dawn'],['ঋ','ঋষি','🧘','sage'],['এ','একতারা','🪕','ektara'],['ঐ','ঐরাবত','🐘','elephant'],['ও','ওল','🥔','yam'],['ঔ','ঔষধ','💊','medicine']]},
+ byn:{bn:'ব্যঞ্জনবর্ণ',en:'Bangla consonants',lang:'bn',items:[['ক','কলা','🍌','banana'],['খ','খরগোশ','🐰','rabbit'],['গ','গরু','🐄','cow'],['ঘ','ঘড়ি','⏰','clock'],['ঙ','ব্যাঙ','🐸','frog'],['চ','চশমা','👓','glasses'],['ছ','ছাতা','☂️','umbrella'],['জ','জাহাজ','🚢','ship'],['ঝ','ঝুড়ি','🧺','basket'],['ঞ','ইঞ্জিন','🚂','engine'],['ট','টমেটো','🍅','tomato'],['ঠ','ঠোঁট','👄','lips'],['ড','ডাব','🥥','green coconut'],['ঢ','ঢোল','🥁','drum'],['ণ','হরিণ','🦌','deer'],['ত','তরমুজ','🍉','watermelon'],['থ','থালা','🍽️','plate'],['দ','দরজা','🚪','door'],['ধ','ধান','🌾','paddy'],['ন','নৌকা','⛵','boat'],['প','পাখি','🐦','bird'],['ফ','ফুল','🌸','flower'],['ব','বই','📖','book'],['ভ','ভালুক','🐻','bear'],['ম','মাছ','🐟','fish'],['য','যব','🌾','barley'],['র','রকেট','🚀','rocket'],['ল','লেবু','🍋','lemon'],['শ','শাপলা','🪷','water lily'],['ষ','ষাঁড়','🐂','bull'],['স','সূর্য','☀️','sun'],['হ','হাঁস','🦆','duck'],['ড়','পাহাড়','⛰️','hill'],['ঢ়','আষাঢ়','🌧️','rainy month'],['য়','ময়ূর','🦚','peacock'],['ৎ','উৎসব','🎉','festival'],['ং','রং','🎨','colour'],['ঃ','দুঃখ','😢','sadness'],['ঁ','চাঁদ','🌙','moon']]},
+ AZ:{bn:'A B C',en:'A B C',lang:'en',items:'Apple🍎 Ball⚽ Cat🐱 Dog🐶 Egg🥚 Fish🐟 Goat🐐 Hat🎩 Ice cream🍦 Jug🫖 Kite🪁 Lion🦁 Monkey🐒 Nest🪺 Orange🍊 Pen🖊️ Queen👸 Rabbit🐰 Sun☀️ Tiger🐯 Umbrella☂️ Van🚐 Watch⌚ X-ray🩻 Yak🐃 Zebra🦓'.split(' ').reduce((a,x,i,arr)=>a,[])},
+ az:{bn:'a b c',en:'a b c',lang:'en',items:[]},
+ num:{bn:'১ ২ ৩',en:'১ ২ ৩',lang:'bn',items:[['০','শূন্য','🥚','zero'],['১','এক','☝️','one'],['২','দুই','✌️','two'],['৩','তিন','🍀','three'],['৪','চার','🚗','four'],['৫','পাঁচ','🖐️','five'],['৬','ছয়','🐞','six'],['৭','সাত','🌈','seven'],['৮','আট','🐙','eight'],['৯','নয়','🎳','nine']]},
+ n123:{bn:'1 2 3',en:'1 2 3',lang:'en',items:[['0','zero','🥚','শূন্য'],['1','one','☝️','এক'],['2','two','✌️','দুই'],['3','three','🍀','তিন'],['4','four','🚗','চার'],['5','five','🖐️','পাঁচ'],['6','six','🐞','ছয়'],['7','seven','🌈','সাত'],['8','eight','🐙','আট'],['9','nine','🎳','নয়']]}
+};
+{const W=[['Apple','🍎','আপেল'],['Ball','⚽','বল'],['Cat','🐱','বিড়াল'],['Dog','🐶','কুকুর'],['Egg','🥚','ডিম'],['Fish','🐟','মাছ'],['Goat','🐐','ছাগল'],['Hat','🎩','টুপি'],['Ice cream','🍦','আইসক্রিম'],['Jug','🫖','জগ'],['Kite','🪁','ঘুড়ি'],['Lion','🦁','সিংহ'],['Monkey','🐒','বানর'],['Nest','🪺','পাখির বাসা'],['Orange','🍊','কমলা'],['Pen','🖊️','কলম'],['Queen','👸','রানি'],['Rabbit','🐰','খরগোশ'],['Sun','☀️','সূর্য'],['Tiger','🐯','বাঘ'],['Umbrella','☂️','ছাতা'],['Van','🚐','ভ্যান'],['Watch','⌚','হাতঘড়ি'],['X-ray','🩻','এক্স-রে'],['Yak','🐃','চমরি গাই'],['Zebra','🦓','জেব্রা']];
+ SETS.AZ.items=W.map(w=>[w[0][0],w[0],w[1],w[2]]);SETS.az.items=W.map(w=>[w[0][0].toLowerCase(),w[0].toLowerCase(),w[1],w[2]])}
+S.trace=S.trace||{};
+let tset=S.traceSet||'sor',tidx=0,tcol='#e53935',drawing=false,last=null,inked=0;
+const COLORS=['#e53935','#1e88e5','#43a047','#8e24aa','#ff9800','#3b2a1a'];
+function drawWrite(){const p=$('#pane-write');
+ p.innerHTML=`<div class="chips">${Object.entries(SETS).map(([k,s])=>`<button data-s="${k}" class="${k===tset?'on':''}">${t(s.bn,s.en)}</button>`).join('')}</div>
+ <div class="strip" id="strip"></div>
+ <p class="tip center" style="margin:2px 0;color:var(--muted)">${t('ধূসর অক্ষরের উপর দিয়ে আঙুল চালিয়ে লেখো','Trace over the grey letter with your finger')}</p>
+ <div class="trace"><div class="tbox" id="tbox"><canvas id="cg"></canvas><canvas id="cd"></canvas></div>
+ <div class="tside"><div class="em" id="tem"></div><div class="wd" id="twd"></div><div style="color:var(--muted)" id="tmean"></div></div></div>
+ <div class="colors">${COLORS.map(c=>`<i data-c="${c}" style="background:${c}" class="${c===tcol?'on':''}"></i>`).join('')}</div>
+ <div class="tbtns"><button id="tSay">🔊 ${t('শোনো','Listen')}</button><button id="tClr">🧽 ${t('মুছি','Clear')}</button><button class="go" id="tChk">✅ ${t('হয়েছে','Done')}</button><button id="tNext">➡️ ${t('পরেরটা','Next')}</button></div>`;
+ p.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>{tset=b.dataset.s;S.traceSet=tset;save();tidx=0;drawWrite()});
+ p.querySelectorAll('[data-c]').forEach(b=>b.onclick=()=>{tcol=b.dataset.c;p.querySelectorAll('[data-c]').forEach(x=>x.classList.toggle('on',x===b))});
+ $('#tSay').onclick=sayLetter;$('#tClr').onclick=clearInk;$('#tChk').onclick=checkTrace;$('#tNext').onclick=()=>{tidx=(tidx+1)%SETS[tset].items.length;showLetter()};
+ const cd=$('#cd');
+ cd.onpointerdown=e=>{drawing=true;cd.setPointerCapture(e.pointerId);last=pt(e);dot(last)};
+ cd.onpointermove=e=>{if(!drawing)return;const q=pt(e);line(last,q);last=q};
+ cd.onpointerup=cd.onpointercancel=()=>{drawing=false};
+ showLetter()}
+const pt=e=>{const c=$('#cd'),r=c.getBoundingClientRect();return[(e.clientX-r.left)*c.width/r.width,(e.clientY-r.top)*c.height/r.height]};
+function ctxD(){const c=$('#cd').getContext('2d');c.strokeStyle=tcol;c.fillStyle=tcol;c.lineCap='round';c.lineJoin='round';c.lineWidth=$('#cd').width*.065;return c}
+function dot(a){const c=ctxD();c.beginPath();c.arc(a[0],a[1],c.lineWidth/2,0,7);c.fill();inked++}
+function line(a,b){const c=ctxD();c.beginPath();c.moveTo(a[0],a[1]);c.lineTo(b[0],b[1]);c.stroke();inked++}
+function clearInk(){const c=$('#cd');c.getContext('2d').clearRect(0,0,c.width,c.height);inked=0}
+const FONT=sz=>`600 ${sz}px HindSiliguriLocal, sans-serif`;
+function glyph(ctx,ch,W,mode,lw){ctx.font=FONT(W*(ch.length>1?.5:.66));ctx.textAlign='center';ctx.textBaseline='alphabetic';const m=ctx.measureText(ch);const h=m.actualBoundingBoxAscent+m.actualBoundingBoxDescent;const y=W/2+h/2-m.actualBoundingBoxDescent;
+ if(mode==='fill')ctx.fillText(ch,W/2,y);else{ctx.lineWidth=lw;ctx.lineJoin='round';ctx.strokeText(ch,W/2,y)}}
+function showLetter(){const set=SETS[tset],it=set.items[tidx];const done=S.trace[tset]||[];
+ $('#strip').innerHTML=set.items.map((x,i)=>`<button data-i="${i}" class="${i===tidx?'on':''} ${done.includes(x[0])?'done':''}">${x[0]}</button>`).join('');
+ $('#strip').querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>{tidx=+b.dataset.i;showLetter()});
+ const on=$('#strip .on');if(on)on.scrollIntoView({inline:'center',block:'nearest'});
+ $('#tem').textContent=it[2];$('#twd').textContent=it[1];$('#tmean').textContent=it[3];
+ const box=$('#tbox'),W=Math.round(box.clientWidth*Math.min(2,devicePixelRatio||1));['cg','cd'].forEach(id=>{const c=$('#'+id);c.width=c.height=W});inked=0;
+ const draw=()=>{const g=$('#cg').getContext('2d');g.clearRect(0,0,W,W);g.fillStyle='#eceff1';glyph(g,it[0],W,'fill');g.setLineDash([W*.012,W*.02]);g.strokeStyle='#90a4ae';glyph(g,it[0],W,'stroke',W*.006);g.setLineDash([])};
+ draw();document.fonts&&document.fonts.load(FONT(40),it[0]).then(draw).catch(()=>{});
+ sayLetter()}
+function sayLetter(){const it=SETS[tset].items[tidx];if(SETS[tset].lang==='en')say(`${it[0]}। ${it[1]}`,`${it[0]}. ${it[0]} for ${it[1]}`,{lang:'en'});else if(tset.startsWith('n'))say(it[1],it[3]);else say(`${it[0]}। ${it[0]}-তে ${it[1]}`,`${it[0]}, as in ${it[1]}`,{lang:'bn'})}
+function checkTrace(){const it=SETS[tset].items[tidx];if(!inked){oops(t('আগে আঙুল দিয়ে লেখো','Trace with your finger first'));return}
+ const S2=120,mk=()=>{const c=document.createElement('canvas');c.width=c.height=S2;return c};
+ const L=mk(),T=mk(),D=mk(),lc=L.getContext('2d'),tc=T.getContext('2d'),dc=D.getContext('2d');
+ lc.fillStyle='#000';glyph(lc,it[0],S2,'fill');tc.fillStyle=tc.strokeStyle='#000';glyph(tc,it[0],S2,'fill');glyph(tc,it[0],S2,'stroke',S2*.1);dc.drawImage($('#cd'),0,0,S2,S2);
+ const l=lc.getImageData(0,0,S2,S2).data,tl=tc.getImageData(0,0,S2,S2).data,d=dc.getImageData(0,0,S2,S2).data;let nl=0,cov=0,nd=0,out=0;
+ for(let i=3;i<l.length;i+=4){const isL=l[i]>100,isT=tl[i]>20,isD=d[i]>60;if(isL){nl++;if(isD)cov++}if(isD){nd++;if(!isT)out++}}
+ const c=cov/Math.max(1,nl),o=out/Math.max(1,nd);
+ if(c>=.6&&o<=.33){sfx.ok();cheer();burstAt($('#tbox'));S.trace[tset]=[...new Set([...(S.trace[tset]||[]),it[0]])];S.stars++;save();setTimeout(()=>{tidx=(tidx+1)%SETS[tset].items.length;showLetter()},1700)}
+ else{sfx.bad();oops(c<.6?t('পুরো অক্ষরটা লেখো','Cover the whole letter'):t('দাগের ভেতরে থাকো','Stay on the line'));setTimeout(clearInk,900)}}
+
+/* ---------- word building ---------- */
+const WB={bn:[
+ ['ক-লা🍌banana','আ-ম🥭mango','মা-ছ🐟fish','ব-ই📖book','ফু-ল🌸flower','পা-খি🐦bird','হাঁ-স🦆duck','চাঁ-দ🌙moon','গ-রু🐄cow','ঘ-ড়ি⏰clock','ছা-তা☂️umbrella','নৌ-কা⛵boat','বা-ঘ🐯tiger','দু-ধ🥛milk','ডি-ম🥚egg','তা-রা⭐star','বা-ড়ি🏠house','গা-ছ🌳tree','হা-তি🐘elephant','ঘো-ড়া🐴horse','টি-য়া🦜parrot','ঘু-ড়ি🪁kite','ব্যা-ঙ🐸frog','সূ-র্য☀️sun'],
+ ['ক-ল-ম🖊️pen','ম-য়ূ-র🦚peacock','হ-রি-ণ🦌deer','জা-হা-জ🚢ship','ক-ম-লা🍊orange','বি-ড়া-ল🐱cat','কু-কু-র🐶dog','ছা-গ-ল🐐goat','মু-র-গি🐔hen','শা-প-লা🪷water lily','ক-চ্ছ-প🐢turtle','ভা-লু-ক🐻bear','গা-জ-র🥕carrot','বে-গু-ন🍆brinjal','মৌ-মা-ছি🐝bee','রং-ধ-নু🌈rainbow','জি-রা-ফ🦒giraffe','ক্যা-ঙা-রু🦘kangaroo','খ-র-গোশ🐰rabbit','ক্রি-কে-ট🏏cricket'],
+ ['সা-ই-কে-ল🚲bicycle','আ-না-র-স🍍pineapple','ত-র-মু-জ🍉watermelon','প্র-জা-প-তি🦋butterfly','উ-ড়ো-জা-হা-জ✈️aeroplane','ক-ম্পি-উ-টা-র💻computer','হে-লি-ক-প্টা-র🚁helicopter','ডা-য়-না-সো-র🦕dinosaur','আ-ই-স-ক্রি-ম🍦ice cream','ফু-ট-ব-ল⚽football','স্ট্র-বে-রি🍓strawberry','ক-লা-গা-ছ🍌banana tree']],
+ en:[
+ ['CAT🐱বিড়াল','DOG🐶কুকুর','SUN☀️সূর্য','HAT🎩টুপি','BUS🚌বাস','COW🐄গরু','PIG🐷শূকর','EGG🥚ডিম','BAG🎒ব্যাগ','CUP☕কাপ','BED🛏️বিছানা','FOX🦊শিয়াল','ANT🐜পিঁপড়া','BEE🐝মৌমাছি','OWL🦉পেঁচা','KEY🔑চাবি','PEN🖊️কলম','BOX📦বাক্স'],
+ ['FISH🐟মাছ','DUCK🦆হাঁস','FROG🐸ব্যাঙ','BALL⚽বল','CAKE🎂কেক','TREE🌳গাছ','STAR⭐তারা','MOON🌙চাঁদ','BOOK📖বই','KITE🪁ঘুড়ি','LION🦁সিংহ','BIRD🐦পাখি','SHIP🚢জাহাজ','DOOR🚪দরজা','MILK🥛দুধ','RAIN🌧️বৃষ্টি','BOAT⛵নৌকা','HAND✋হাত'],
+ ['APPLE🍎আপেল','HOUSE🏠বাড়ি','MANGO🥭আম','TIGER🐯বাঘ','ZEBRA🦓জেব্রা','HORSE🐴ঘোড়া','CLOCK⏰ঘড়ি','PLANE✈️উড়োজাহাজ','TRAIN🚆ট্রেন','CHAIR🪑চেয়ার','BREAD🍞রুটি','WATER💧পানি','RABBIT🐰খরগোশ','MONKEY🐒বানর','FLOWER🌸ফুল','SCHOOL🏫স্কুল','BANANA🍌কলা','PENCIL✏️পেনসিল']]};
+const EMO=/(\p{Extended_Pictographic}(?:\uFE0F)?(?:\u200D\p{Extended_Pictographic}\uFE0F?)*)/u;
+function parseW(s,lang){const m=s.split(EMO);const word=m[0],emo=m[1],mean=m.slice(2).join('');return{tiles:lang==='bn'?word.split('-'):[...word],word:word.replace(/-/g,''),emo,mean}}
+S.wb=S.wb||{lang:'bn',lv:1};let W=null;
+const BN_DECOY=['কা','মি','রো','তু','সে','লি','পা','নু','গো','ধা','জে','বু'];
+function drawWords(){const p=$('#pane-words'),o=S.wb;
+ p.innerHTML=`<div class="chips"><button data-l="bn" class="${o.lang==='bn'?'on':''}">অ আ বাংলা শব্দ</button><button data-l="en" class="${o.lang==='en'?'on':''}">A B English words</button></div>
+ <div class="chips">${[1,2,3].map(l=>`<button data-v="${l}" class="${o.lv===l?'on':''}">${t('ধাপ','Level')} ${n(l)} · ${o.lang==='bn'?t(['২টি','৩টি','৪+টি'][l-1]+' অক্ষর',['2','3','4+'][l-1]+' parts'):t(['৩','৪','৫+'][l-1]+' অক্ষর',['3','4','5+'][l-1]+' letters')} ${'⭐'.repeat((S.games['wb-'+o.lang+l]||{}).best||0)}</button>`).join('')}</div>
+ <div id="wbStage"></div>`;
+ p.querySelectorAll('[data-l]').forEach(b=>b.onclick=()=>{o.lang=b.dataset.l;save();drawWords()});
+ p.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{o.lv=+b.dataset.v;save();drawWords()});
+ setLog('abc:wb-'+o.lang,[o.lang==='bn'?'🔤 শব্দ গঠন (বাংলা)':'🔤 শব্দ গঠন (English)',o.lang==='bn'?'🔤 Word building (Bangla)':'🔤 Word building (English)']);
+ W={list:shuffle(WB[o.lang][o.lv-1]).slice(0,8),i:0,score:0,res:[],lang:o.lang,lv:o.lv};gameClock($('#bar'));wbNext()}
+function wbNext(){if(W.i>=W.list.length)return wbEnd();const w=parseW(W.list[W.i],W.lang);W.w=w;W.pos=0;W.first=true;
+ const decoys=(W.lv===3||HARD())?shuffle(W.lang==='bn'?BN_DECOY:[...'ABDEGKLMNORSTUW']).filter(x=>!w.tiles.includes(x)).slice(0,2):[];
+ const tiles=shuffle([...w.tiles,...decoys]);
+ $('#wbStage').innerHTML=`<div class="dots">${W.list.map((_,i)=>`<i class="${i<W.i?(W.res[i]?'d':'x'):i===W.i?'c':''}"></i>`).join('')}</div>
+ <div class="wb-pic">${w.emo}</div><div class="wb-mean" id="wbMean">${W.lang==='en'?w.mean:t('','')}</div>
+ <div class="slots">${w.tiles.map(()=>'<span></span>').join('')}</div>
+ <div class="tiles">${tiles.map(x=>`<button data-t="${x}">${x}</button>`).join('')}</div>
+ <div class="tbtns"><button id="wbSay">🔊 ${t('শুনি','Listen')}</button><button id="wbHint">💡 ${t('সাহায্য','Help')}</button></div>`;
+ $('#wbSay').onclick=sayWord;$('#wbHint').onclick=()=>{W.first=false;const b=[...$$('.tiles button')].find(x=>!x.classList.contains('used')&&x.dataset.t===w.tiles[W.pos]);if(b){b.classList.remove('hint');void b.offsetWidth;b.classList.add('hint')}};
+ $$('.tiles button').forEach(b=>b.onclick=()=>{if(b.classList.contains('used'))return;
+  if(b.dataset.t===w.tiles[W.pos]){b.classList.add('used');const s=$$('.slots span')[W.pos];s.textContent=b.dataset.t;s.classList.add('f');W.pos++;sfx.tap();
+   if(W.lang==='en')say(b.dataset.t,b.dataset.t,{lang:'en',rate:1});
+   if(W.pos===w.tiles.length)wbDone()}
+  else{W.first=false;b.classList.remove('bad');void b.offsetWidth;b.classList.add('bad');sfx.bad();oops(t('পরের অক্ষরটা খোঁজো','Find the next letter'))}});
+ setTimeout(sayWord,300)}
+function sayWord(){const w=W.w;if(W.lang==='en')say(w.word,w.word,{lang:'en'});else say(w.word,w.mean,{lang:'bn'})}
+function wbDone(){const w=W.w;if(W.first)W.score++;W.res[W.i]=W.first;sfx.ok();cheer();burstAt($('.slots'));
+ $('#wbMean').innerHTML=`<b style="font-size:1.6rem;color:#2e7d32">${w.word}</b> = ${w.mean}`;
+ setTimeout(()=>{SAYQ=true;if(W.lang==='en'){say('',`${w.tiles.join(', ')}. ${w.word}`,{lang:'en'})}else say(w.word,w.mean,{lang:'bn'});SAYQ=false},900);
+ setTimeout(()=>{W.i++;wbNext()},2600)}
+function wbEnd(){stopClock();const sc=W.score,tot=W.list.length,stars=sc>=tot-1?3:sc>=tot-3?2:1;const id='wb-'+W.lang+W.lv;const st=S.games[id]||(S.games[id]={best:0,plays:0});st.plays++;st.best=Math.max(st.best,stars);S.stars+=stars;save();sfx.win();confetti();
+ $('#wbStage').innerHTML=`<div class="center"><div class="bigstars">${[1,2,3].map(i=>i<=stars?'⭐':'☆').join('')}</div><h1>${stars===3?t('অসাধারণ','Amazing'):t('খুব ভালো','Very good')} ${who()}!</h1><p>${t(`${n(tot)}টি শব্দের ${n(sc)}টি প্রথমবারেই ঠিক!`,`${sc} of ${tot} words right first time!`)}<br>⏱️ ${timeTaken()}</p>
+ <div class="btnrow"><button class="bbtn g" id="wbAgain">🔁 ${t('আবার','Again')}</button>${W.lv<3?`<button class="bbtn" id="wbUp">⬆️ ${t('পরের ধাপ','Next level')}</button>`:''}</div></div>`;
+ $('#wbAgain').onclick=drawWords;if($('#wbUp'))$('#wbUp').onclick=()=>{S.wb.lv++;save();drawWords()}}
+
+/* ---------- stories ---------- */
+const STORIES=[
+ {e:'🐜🕊️',bn:'পিঁপড়া আর ঘুঘু',en:'The Ant and the Dove',
+  s:[['একদিন একটা ছোট্ট পিঁপড়া নদীতে পানি খেতে গেল।','One day a little ant went to the river to drink water.'],['হঠাৎ পা পিছলে সে পানিতে পড়ে গেল।','Suddenly it slipped and fell into the water.'],['গাছের ডালে বসে এক ঘুঘু তা দেখল।','A dove sitting on a branch saw it.'],['ঘুঘু একটা পাতা ছিঁড়ে পানিতে ফেলে দিল।','The dove dropped a leaf into the water.'],['পিঁপড়া পাতায় উঠে তীরে চলে এল।','The ant climbed onto the leaf and reached the bank.'],['কয়েকদিন পর এক শিকারি ঘুঘুকে তীর মারতে চাইল।','A few days later a hunter wanted to shoot the dove.'],['পিঁপড়া শিকারির পায়ে জোরে কামড় দিল, আর ঘুঘু উড়ে পালাল।','The ant bit the hunter\'s foot hard, and the dove flew away.']],
+  m:['যে তোমার উপকার করে, তুমিও তার উপকার করো।','Help those who help you.'],
+  q:[['পিঁপড়া কোথায় পড়ে গিয়েছিল?','Where did the ant fall?',[['নদীর পানিতে','Into the river'],['গাছের উপর','On a tree'],['গর্তে','Into a hole']]],['ঘুঘু পিঁপড়াকে কী দিয়ে বাঁচাল?','How did the dove save the ant?',[['একটা পাতা দিয়ে','With a leaf'],['দড়ি দিয়ে','With a rope'],['পাথর দিয়ে','With a stone']]],['পিঁপড়া কীভাবে ঘুঘুকে বাঁচাল?','How did the ant save the dove?',[['শিকারির পায়ে কামড় দিয়ে','By biting the hunter'],['গান গেয়ে','By singing'],['চিৎকার করে','By shouting']]]]},
+ {e:'🐇🐢',bn:'খরগোশ আর কচ্ছপ',en:'The Hare and the Tortoise',
+  s:[['খরগোশ খুব জোরে দৌড়াতে পারত, তাই সে সবাইকে নিয়ে হাসাহাসি করত।','The hare could run very fast, so he laughed at everyone.'],['একদিন ধীরগতির কচ্ছপ বলল, চলো দৌড় প্রতিযোগিতা করি।','One day the slow tortoise said, let us have a race.'],['দৌড় শুরু হতেই খরগোশ অনেক দূর এগিয়ে গেল।','When the race began, the hare ran far ahead.'],['সে ভাবল, কচ্ছপ তো অনেক পেছনে, একটু ঘুমিয়ে নিই।','He thought, the tortoise is far behind, let me take a nap.'],['কচ্ছপ না থেমে ধীরে ধীরে চলতেই থাকল।','The tortoise kept walking slowly without stopping.'],['খরগোশের ঘুম ভাঙার আগেই কচ্ছপ শেষ দাগে পৌঁছে গেল!','Before the hare woke up, the tortoise reached the finish line!']],
+  m:['ধীরে চললেও থেমো না, আর কাউকে ছোট ভেবো না।','Slow and steady wins the race.'],
+  q:[['দৌড়ে কে জিতল?','Who won the race?',[['কচ্ছপ','The tortoise'],['খরগোশ','The hare'],['কেউ না','Nobody']]],['খরগোশ মাঝপথে কী করল?','What did the hare do on the way?',[['ঘুমিয়ে পড়ল','He fell asleep'],['গাজর কিনল','He bought carrots'],['সাঁতার কাটল','He went swimming']]],['কচ্ছপ কীভাবে চলেছিল?','How did the tortoise move?',[['ধীরে ধীরে, না থেমে','Slowly, without stopping'],['খুব জোরে লাফিয়ে','Jumping very fast'],['উড়ে উড়ে','Flying']]]]},
+ {e:'🐦‍⬛🏺',bn:'বুদ্ধিমান কাক',en:'The Clever Crow',
+  s:[['গরমের দিনে একটা কাকের খুব পিপাসা পেল।','On a hot day a crow was very thirsty.'],['সে একটা কলসি দেখতে পেল, কিন্তু পানি একদম নিচে।','He saw a pot, but the water was right at the bottom.'],['তার ঠোঁট পানি পর্যন্ত পৌঁছাল না।','His beak could not reach the water.'],['কাক ভাবল, তারপর একটা একটা করে নুড়ি পাথর কলসিতে ফেলল।','The crow thought, then dropped pebbles into the pot one by one.'],['পানি আস্তে আস্তে উপরে উঠে এল।','Slowly the water came up.'],['কাক মজা করে পানি খেয়ে উড়ে গেল।','The crow drank happily and flew away.']],
+  m:['বুদ্ধি খাটালে কঠিন কাজও সহজ হয়।','Think hard and you will find a way.'],
+  q:[['কাকের কী হয়েছিল?','What was the crow\'s problem?',[['খুব পিপাসা পেয়েছিল','He was very thirsty'],['খুব ঘুম পেয়েছিল','He was very sleepy'],['ডানা ভেঙেছিল','His wing was hurt']]],['কাক কলসিতে কী ফেলল?','What did the crow drop into the pot?',[['নুড়ি পাথর','Pebbles'],['পাতা','Leaves'],['খড়','Straw']]],['পাথর ফেলার পর পানির কী হলো?','What happened to the water?',[['উপরে উঠে এল','It came up'],['শুকিয়ে গেল','It dried up'],['গরম হলো','It got hot']]]]},
+ {e:'🦁🐭',bn:'সিংহ আর ইঁদুর',en:'The Lion and the Mouse',
+  s:[['এক ঘুমন্ত সিংহের গায়ে একটা ছোট্ট ইঁদুর লাফালাফি করছিল।','A little mouse was jumping on a sleeping lion.'],['সিংহ রেগে ইঁদুরকে থাবায় ধরে ফেলল।','The angry lion caught the mouse in his paw.'],['ইঁদুর বলল, আমাকে ছেড়ে দাও, একদিন আমি তোমার উপকার করব।','The mouse said, let me go, one day I will help you.'],['সিংহ হেসে তাকে ছেড়ে দিল।','The lion laughed and let him go.'],['কিছুদিন পর সিংহ শিকারির জালে আটকা পড়ল।','Some days later the lion was caught in a hunter\'s net.'],['ইঁদুর দৌড়ে এসে দাঁত দিয়ে জাল কেটে সিংহকে মুক্ত করল।','The mouse ran over and cut the net with his teeth to free the lion.']],
+  m:['ছোট বলে কাউকে তুচ্ছ করতে নেই।','Even the smallest friend can be a big help.'],
+  q:[['সিংহ কোথায় আটকা পড়েছিল?','Where was the lion trapped?',[['শিকারির জালে','In a hunter\'s net'],['গর্তে','In a hole'],['খাঁচায়','In a cage']]],['কে সিংহকে বাঁচাল?','Who saved the lion?',[['ইঁদুর','The mouse'],['হাতি','The elephant'],['বানর','The monkey']]],['ইঁদুর কী দিয়ে জাল কাটল?','How did the mouse cut the net?',[['দাঁত দিয়ে','With his teeth'],['ছুরি দিয়ে','With a knife'],['পা দিয়ে','With his feet']]]]},
+ {e:'🌱🌻',bn:'আয়াতের সূর্যমুখী',en:'Ayaat\'s Sunflower',
+  s:[['নানু আয়াতকে একটা ছোট্ট বীজ দিলেন।','Grandma gave Ayaat a tiny seed.'],['আয়াত বীজটা মাটিভরা একটা টবে লাগাল।','Ayaat planted the seed in a pot of soil.'],['সে প্রতিদিন পানি দিত আর টবটা রোদে রাখত।','Every day he watered it and kept the pot in the sun.'],['কয়েকদিন পর মাটি ফুঁড়ে একটা সবুজ চারা বের হলো।','A few days later a green sprout came out of the soil.'],['চারাটা বড় হতে হতে একদিন হলুদ সূর্যমুখী ফুল ফুটল!','It grew and grew, and one day a yellow sunflower bloomed!'],['আয়াত খুশিতে নানুকে জড়িয়ে ধরল।','Ayaat happily hugged Grandma.']],
+  m:['যত্ন আর ধৈর্য থাকলে সুন্দর কিছু হয়।','Care and patience make beautiful things grow.'],
+  q:[['আয়াত বীজ কোথায় লাগাল?','Where did Ayaat plant the seed?',[['টবে','In a pot'],['বালতিতে','In a bucket'],['ব্যাগে','In a bag']]],['গাছের বেড়ে ওঠার জন্য কী লাগে?','What does a plant need to grow?',[['পানি আর রোদ','Water and sunlight'],['চকলেট','Chocolate'],['খেলনা','Toys']]],['কী ফুল ফুটল?','Which flower bloomed?',[['সূর্যমুখী','Sunflower'],['গোলাপ','Rose'],['শাপলা','Water lily']]]]},
+ {e:'🐯🎂',bn:'বাঘু মামার জন্মদিন',en:'Baghu Mama\'s Birthday',
+  s:[['আজ বাঘু মামার জন্মদিন।','Today is Baghu Mama\'s birthday.'],['তাঁর চারজন বন্ধু এল: হাতি, বানর, খরগোশ আর টিয়া।','Four friends came: an elephant, a monkey, a rabbit and a parrot.'],['বানর আনল তিনটা কলা, আর টিয়া গাইল সুন্দর গান।','The monkey brought three bananas, and the parrot sang a lovely song.'],['বাঘু মামা কেকটা পাঁচ টুকরা করলেন।','Baghu Mama cut the cake into five pieces.'],['সবাই একটা করে টুকরা পেল, কেউ বাদ গেল না।','Everyone got one piece, and nobody was left out.'],['সবাই মিলে বলল, শুভ জন্মদিন বাঘু মামা!','Together they said, happy birthday Baghu Mama!']],
+  m:['ভাগ করে নিলে আনন্দ বাড়ে।','Sharing makes everyone happy.'],
+  q:[['কতজন বন্ধু এসেছিল?','How many friends came?',[['চারজন','Four'],['তিনজন','Three'],['ছয়জন','Six']]],['কেক কয় টুকরা করা হলো?','How many pieces was the cake cut into?',[['পাঁচ টুকরা','Five'],['দুই টুকরা','Two'],['দশ টুকরা','Ten']]],['বানর কী এনেছিল?','What did the monkey bring?',[['তিনটা কলা','Three bananas'],['একটা বল','A ball'],['ফুল','Flowers']]]]}
+];
+let RD={on:false};
+function drawStory(){stopRead();const p=$('#pane-story');setLog('abc:story',['📖 গল্প শুনি','📖 Story time']);
+ p.innerHTML=`<p class="center" style="color:var(--muted);margin:4px 0 10px">${t('একটা গল্প বেছে নাও। গল্প শোনো, তারপর প্রশ্নের উত্তর দাও!','Pick a story. Listen, then answer the questions!')}</p><div class="stories">${STORIES.map((s,i)=>`<button class="story-card" data-i="${i}"><span class="e">${s.e}</span>${t(s.bn,s.en)}<small>${'⭐'.repeat((S.games['st-'+i]||{}).best||0)||t(s.en,s.bn)}</small></button>`).join('')}</div>`;
+ p.querySelectorAll('[data-i]').forEach(b=>b.onclick=()=>openStory(+b.dataset.i))}
+function openStory(i){const s=STORIES[i],p=$('#pane-story');setLog('abc:st-'+i,['📖 '+s.bn,'📖 '+s.en]);
+ const L=S.lang==='bn'?0:1;
+ p.innerHTML=`<div class="tbtns" style="justify-content:space-between"><button id="stBack">⬅️ ${t('সব গল্প','All stories')}</button><button class="go" id="stPlay">▶️ ${t('পড়ে শোনাও','Read to me')}</button></div>
+ <div class="book"><div class="ill">${s.e}</div><h2>${t(s.bn,s.en)}</h2>${s.s.map((x,j)=>`<p data-j="${j}">${x[L].split(' ').map(w=>`<span class="w">${w}</span>`).join(' ')}<small>${x[1-L]}</small></p>`).join('')}<div class="moral">💡 ${s.m[L]}</div></div>
+ <div class="center" style="margin:14px 0"><button class="bbtn g" id="stQ">❓ ${t('প্রশ্নের উত্তর দিই','Answer questions')}</button></div><div id="stQuiz"></div>`;
+ $('#stBack').onclick=drawStory;$('#stPlay').onclick=()=>RD.on?stopRead():readStory(s);
+ p.querySelectorAll('.book p').forEach(el=>el.onclick=()=>{stopRead();const x=s.s[+el.dataset.j];hl(+el.dataset.j);say(x[0],x[1])});
+ $('#stQ').onclick=()=>{stopRead();storyQuiz(i)}}
+function hl(j,w){$$('.book p').forEach((el,k)=>{el.classList.toggle('now',k===j);el.querySelectorAll('.w').forEach((x,m)=>x.classList.toggle('now',k===j&&m===w))});const el=$$('.book p')[j];if(el)el.scrollIntoView({block:'center',behavior:'smooth'})}
+function speakOne(txt,lang,onWord){return new Promise(res=>{if(!S.voice){setTimeout(res,txt.length*70);return}const N=NTTS();
+  if(N){N.speak({text:cleanSpeech(txt,lang),lang:lang==='bn'?'bn-BD':'en-US',rate:lang==='bn'?.85:.9}).then(res,res);return}
+  if(!('speechSynthesis' in window)){setTimeout(res,txt.length*70);return}
+  const v=bestVoice(lang);const u=new SpeechSynthesisUtterance(txt);if(v){u.voice=v;u.lang=v.lang}else u.lang=lang==='bn'?'bn-BD':'en-US';u.rate=lang==='bn'?.8:.85;
+  u.onboundary=e=>{if(e.name==='word'||e.name===undefined){const before=txt.slice(0,e.charIndex);onWord&&onWord(before.split(' ').length-1)}};u.onend=u.onerror=()=>res();speechSynthesis.speak(u)})}
+async function readStory(s){hush();RD={on:true,id:Date.now()};const my=RD.id;$('#stPlay').textContent='⏹ '+t('থামাও','Stop');
+ let lang=S.lang;if(lang==='bn'&&!hasBnVoice())lang='en';const L=lang==='bn'?0:1;
+ for(let j=0;j<s.s.length;j++){if(RD.id!==my||!RD.on)return;hl(j,0);await speakOne(s.s[j][L],lang,w=>{if(RD.id===my&&S.lang===lang)hl(j,w)});await new Promise(r=>setTimeout(r,250))}
+ if(RD.id===my){hl(-1);await speakOne(s.m[L],lang);RD.on=false;const b=$('#stPlay');if(b)b.textContent='▶️ '+t('আবার শোনো','Listen again')}}
+function stopRead(){RD.on=false;RD.id=0;hush();const b=$('#stPlay');if(b)b.textContent='▶️ '+t('পড়ে শোনাও','Read to me');$$('.book p').forEach(el=>el.classList.remove('now'))}
+function storyQuiz(i){const s=STORIES[i];let k=0,score=0,first=true;const box=$('#stQuiz');gameClock($('#bar'));
+ const next=()=>{if(k>=s.q.length){stopClock();const stars=score===s.q.length?3:score>=s.q.length-1?2:1;const st=S.games['st-'+i]||(S.games['st-'+i]={best:0,plays:0});st.plays++;st.best=Math.max(st.best,stars);S.stars+=stars;save();sfx.win();confetti();
+   box.innerHTML=`<div class="center"><div class="bigstars">${[1,2,3].map(x=>x<=stars?'⭐':'☆').join('')}</div><h1>${t('গল্পের সব প্রশ্ন শেষ!','All questions done!')}</h1><p>${t(`${n(s.q.length)}টির মধ্যে ${n(score)}টি প্রথমবারেই ঠিক`,`${score} of ${s.q.length} right first time`)}</p><button class="bbtn" id="stMore">📚 ${t('আরেকটা গল্প','Another story')}</button></div>`;$('#stMore').onclick=drawStory;box.scrollIntoView({behavior:'smooth'});return}
+  const q=s.q[k];first=true;const ans=q[2][0];const div=document.createElement('div');box.innerHTML='';box.appendChild(div);
+  choice(div,{ok(){sfx.ok();cheer();if(first)score++;k++;setTimeout(next,1500)},bad(m){first=false;sfx.bad();oops(m)}},{bn:q[0],en:q[1],options:shuffle(q[2].map(x=>x[0])),answer:ans[0],render:v=>{const o=q[2].find(x=>x[0]===v);return bi(o)},small:'1.15rem'});
+  div.scrollIntoView({behavior:'smooth',block:'start'})};next()}
+
+/* ---------- page ---------- */
+let T;
+const redraw=()=>{T.draw();({write:drawWrite,words:drawWords,story:drawStory})[T.cur]()};
+chrome('অক্ষর ও শব্দ','Letters & Words',()=>redraw());
+T=tabs([{id:'write',ic:'✍️',bn:'অক্ষর লিখি',en:'Trace letters'},{id:'words',ic:'🔤',bn:'শব্দ গঠন',en:'Build words'},{id:'story',ic:'📖',bn:'গল্প শুনি',en:'Stories'}],id=>{stopRead();({write:drawWrite,words:drawWords,story:drawStory})[id]()});
+let lastW=innerWidth;addEventListener('resize',()=>{if(Math.abs(innerWidth-lastW)>40&&T.cur==='write'&&!drawing){lastW=innerWidth;showLetter()}});
+</script>
+</body>
+</html>

@@ -25,8 +25,18 @@ function beep(fs,dur=.12,type='sine'){if(!S.sound)return;try{ac=ac||new(window.A
 const sfx={ok:()=>{beep([784,1047,1568],.09);setTimeout(()=>beep([2093],.18),280)},bad:()=>beep([392,311],.18),win:()=>beep([523,659,784,1047],.15),tap:()=>beep([520],.05),pop:()=>beep([900,1300],.05,'square')};
 let voices=[];function loadV(){try{voices=speechSynthesis.getVoices()}catch(e){}}
 if('speechSynthesis' in window){loadV();speechSynthesis.onvoiceschanged=loadV}
+/* natural-sounding voices first: neural/online voices (Edge, Windows, Android network voices), then Google, then the rest */
+const NICE={bn:/nabanita|pradeep|tanishaa|bashkar|ban-network|bn-bd-x/i,en:/\bana\b|jenny|aria|emma|ava|ana online|samantha|tpf|tpc|iol|sfg/i};
+function vScore(v,lang){const nm=v.name||'',l=(v.lang||'').toLowerCase();return(/natural|neural|online|wavenet|studio|premium|enhanced|network/i.test(nm+' '+(v.voiceURI||''))?8:0)+(NICE[lang].test(nm+' '+(v.voiceURI||''))?4:0)+(/google/i.test(nm)?3:0)+(lang==='bn'&&/bd/.test(l)?2:0)+(lang==='en'&&/us|gb|in/.test(l)?1:0)+(v.localService===false?1:0)}
 function bestVoice(lang){const vs=voices.filter(v=>v.lang&&v.lang.toLowerCase().replace('_','-').startsWith(lang));if(!vs.length)return null;
-  const score=v=>(/google/i.test(v.name)?4:0)+(/bd/i.test(v.lang)&&lang==='bn'?2:0)+(/(in|us|gb)/i.test(v.lang)&&lang==='en'?1:0)+(/natural|neural|online/i.test(v.name)?3:0);return vs.sort((a,b)=>score(b)-score(a))[0]}
+  const want=localStorage.getItem('lwf-voice-'+lang);const mine=want&&vs.find(v=>v.name===want);if(mine)return mine;return vs.sort((a,b)=>vScore(b,lang)-vScore(a,lang))[0]}
+const isNatural=v=>!!v&&/natural|neural|online|wavenet|network/i.test(v.name+' '+(v.voiceURI||''));
+const vRate=(lang,v)=>(+localStorage.getItem('lwf-rate')||1)*(isNatural(v)?(lang==='bn'?.92:.95):(lang==='bn'?.85:.88));
+/* Android app: the phone's own voices */
+let NVOICES=[];
+function nVoice(lang){if(!NVOICES.length)return undefined;const want=localStorage.getItem('lwf-voice-'+lang);let best=-1,bs=-1;
+  NVOICES.forEach((v,i)=>{const l=(v.lang||'').toLowerCase().replace('_','-');if(!l.startsWith(lang))return;if(want&&(v.name===want||v.voiceURI===want)){best=i;bs=999;return}const sc=vScore(v,lang);if(sc>bs){bs=sc;best=i}});return best<0?undefined:best}
+document.addEventListener('DOMContentLoaded',()=>{const N=window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech;if(N&&N.getSupportedVoices)N.getSupportedVoices().then(r=>{NVOICES=(r&&r.voices)||[]}).catch(()=>{})});
 const hasBnVoice=()=>!!(window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpeech)||!!bestVoice('bn');
 const NB='(?<![ঀ-৿])',NA='(?![ঀ-৿])';
 const FIX_BN=[[/[×✕]/g,' গুণ '],[/÷/g,' ভাগ '],[/(\S)\s*[−–]\s*(\S)/g,'$1 বিয়োগ $2'],[/\+/g,' যোগ '],[/=\s*\?/g,' সমান কত'],[/=/g,' সমান '],[/>/g,' বড় '],[/</g,' ছোট '],[/৳\s*/g,''],[/\?/g,'?'],
@@ -41,14 +51,14 @@ const NTTS=()=>window.Capacitor&&Capacitor.Plugins&&Capacitor.Plugins.TextToSpee
 let nttsQ=Promise.resolve();
 let BN_NATIVE_OK=true;
 function say(bn,en,opt={}){if(!S.voice)return;const N=NTTS();
-  if(N){let lang=opt.lang||S.lang;if(lang==='bn'&&!BN_NATIVE_OK)lang='en';const txtBn=cleanSpeech(bn,'bn'),txtEn=cleanSpeech(en,'en');const rate=opt.rate||(lang==='bn'?.85:.9),pitch=opt.pitch||1;
+  if(N){let lang=opt.lang||S.lang;if(lang==='bn'&&!BN_NATIVE_OK)lang='en';const txtBn=cleanSpeech(bn,'bn'),txtEn=cleanSpeech(en,'en');const rate=(opt.rate||1)*(+localStorage.getItem('lwf-rate')||1)*(lang==='bn'?.9:.95),pitch=opt.pitch||1;const vb=nVoice('bn'),ve=nVoice('en');
     if(!SAYQ){try{N.stop()}catch(e){}nttsQ=Promise.resolve()}
-    const en1=()=>N.speak({text:txtEn,lang:'en-US',rate,pitch,volume:1}).catch(()=>N.speak({text:txtEn,rate,pitch,volume:1}).catch(()=>{}));
-    nttsQ=nttsQ.then(()=>lang==='bn'?N.speak({text:txtBn,lang:'bn-BD',rate,pitch,volume:1}).catch(()=>N.speak({text:txtBn,lang:'bn-IN',rate,pitch,volume:1})).catch(()=>{BN_NATIVE_OK=false;return en1()}):en1());return}
+    const en1=()=>N.speak({text:txtEn,lang:'en-US',voice:ve,rate,pitch,volume:1}).catch(()=>N.speak({text:txtEn,lang:'en-US',rate,pitch,volume:1})).catch(()=>N.speak({text:txtEn,rate,pitch,volume:1}).catch(()=>{}));
+    nttsQ=nttsQ.then(()=>lang==='bn'?N.speak({text:txtBn,lang:'bn-BD',voice:vb,rate,pitch,volume:1}).catch(()=>N.speak({text:txtBn,lang:'bn-BD',rate,pitch,volume:1})).catch(()=>N.speak({text:txtBn,lang:'bn-IN',rate,pitch,volume:1})).catch(()=>{BN_NATIVE_OK=false;return en1()}):en1());return}
   if(!('speechSynthesis' in window))return;
   try{const ss=speechSynthesis;let lang=opt.lang||S.lang,txt=lang==='bn'?bn:en;if(!voices.length)loadV();let v=bestVoice(lang);if(lang==='bn'&&!v){lang='en';txt=en;v=bestVoice('en')}
   txt=cleanSpeech(txt,lang);const parts=txt.split(/(?<=[।.!?])\s+/).filter(x=>x.trim());if(!parts.length)return;
-  const mk=(pt,voice)=>{const u=new SpeechSynthesisUtterance(pt);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang=lang==='bn'?'bn-BD':'en-US';u.rate=opt.rate||(lang==='bn'?.78:.82);u.pitch=opt.pitch||1;u.volume=1;
+  const mk=(pt,voice)=>{const u=new SpeechSynthesisUtterance(pt);if(voice){u.voice=voice;u.lang=voice.lang}else u.lang=lang==='bn'?'bn-BD':'en-US';u.rate=(opt.rate||1)*vRate(lang,voice);u.pitch=opt.pitch||1;u.volume=1;
     /* a voice that fails (e.g. an online voice with no internet): try again with a local voice */
     u.onerror=e=>{if(voice&&e.error!=='interrupted'&&e.error!=='canceled'){const loc=voices.find(x=>x.localService&&x.lang.toLowerCase().startsWith(lang))||null;if(loc!==voice)ss.speak(mk(pt,loc))}};return u};
   const go=()=>{try{ss.resume()}catch(e){}parts.forEach(pt=>ss.speak(mk(pt,v)))};
@@ -162,3 +172,21 @@ const timeTaken=()=>t(`সময় লেগেছে ${n(Math.floor(GSEC/60))}
  document.addEventListener('DOMContentLoaded',()=>{pill();setInterval(tick,1000)});
  document.addEventListener('visibilitychange',()=>{if(document.hidden){localStorage.setItem(K,String(sec));save()}});
 })();
+
+/* parents: choose the voice and speed */
+function voicePicker(box){if(!box)return;const N=NTTS();
+  const list=lang=>N?NVOICES.map((v,i)=>({k:v.name||v.voiceURI||String(i),nm:v.name||v.voiceURI,l:v.lang})).filter(v=>(v.l||'').toLowerCase().startsWith(lang))
+    :voices.filter(v=>(v.lang||'').toLowerCase().startsWith(lang)).map(v=>({k:v.name,nm:v.name,l:v.lang}));
+  const cur=lang=>{if(N){const i=nVoice(lang);return i==null?'':(NVOICES[i].name||NVOICES[i].voiceURI)}const v=bestVoice(lang);return v?v.name:''};
+  const opts=lang=>{const L=list(lang);if(!L.length)return `<option value="">${t('এই ডিভাইসে নেই','None on this device')}</option>`;const c=cur(lang);
+    return L.sort((a,b)=>(isNatural({name:b.nm})?1:0)-(isNatural({name:a.nm})?1:0)).map(v=>`<option value="${v.k.replace(/"/g,'&quot;')}" ${v.k===c?'selected':''}>${isNatural({name:v.nm})?'⭐ ':''}${v.nm} (${v.l})</option>`).join('')};
+  const rate=+localStorage.getItem('lwf-rate')||1;
+  box.innerHTML=`<h3>🗣️ ${t('কণ্ঠ বাছাই করুন','Choose the voice')}</h3><p style="margin:2px 0 8px;font-size:.9rem">${t('⭐ চিহ্নের কণ্ঠগুলো সবচেয়ে স্বাভাবিক শোনায়। বেছে নিয়ে ▶️ চেপে শুনে দেখুন।','⭐ voices sound the most natural. Pick one and press ▶️ to listen.')}</p>
+   <label style="display:block;font-weight:700">বাংলা</label><div style="display:flex;gap:6px"><select id="vpBn" style="flex:1;min-width:0;padding:8px;border-radius:10px">${opts('bn')}</select><button class="smallbtn" id="vpBnT">▶️</button></div>
+   <label style="display:block;font-weight:700;margin-top:8px">English</label><div style="display:flex;gap:6px"><select id="vpEn" style="flex:1;min-width:0;padding:8px;border-radius:10px">${opts('en')}</select><button class="smallbtn" id="vpEnT">▶️</button></div>
+   <label style="display:block;font-weight:700;margin-top:8px">${t('কথার গতি','Speed')}: <span id="vpRv"></span></label><input type="range" id="vpR" min="0.7" max="1.3" step="0.05" value="${rate}" style="width:100%">`;
+  const rv=()=>{const r=+box.querySelector('#vpR').value;box.querySelector('#vpRv').textContent=r<.9?t('ধীরে','slow'):r>1.1?t('দ্রুত','fast'):t('স্বাভাবিক','normal')};rv();
+  box.querySelector('#vpBn').onchange=e=>localStorage.setItem('lwf-voice-bn',e.target.value);box.querySelector('#vpEn').onchange=e=>localStorage.setItem('lwf-voice-en',e.target.value);
+  box.querySelector('#vpR').oninput=e=>{localStorage.setItem('lwf-rate',e.target.value);rv()};
+  box.querySelector('#vpBnT').onclick=()=>say(`হ্যালো ${PLAYER||'বন্ধু'}! আমি বাঘু মামা। চলো একসাথে খেলি আর শিখি!`,'Hello!',{lang:'bn'});
+  box.querySelector('#vpEnT').onclick=()=>say('',`Hello ${PLAYER||'friend'}! I am Baghu Mama. Let's play and learn together!`,{lang:'en'})}

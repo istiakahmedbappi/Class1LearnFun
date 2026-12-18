@@ -114,6 +114,7 @@
   <div class="top"><button class="ibtn" data-home>🏠</button><div class="grow"><b data-t="parents"></b></div></div>
   <a class="bbtn g" href="report.html" style="display:block;text-align:center;text-decoration:none;margin:6px 0 12px">📊 <span data-t="pRp"></span></a>
   <table class="pt" id="ptable"></table>
+  <div class="tips" id="voicePick"></div>
   <div class="tips" id="tips"></div>
   <div class="btnrow"><button class="smallbtn" id="unlockBtn"></button><button class="smallbtn" id="resetBtn"></button></div>
 </section>
@@ -464,7 +465,7 @@ function playerSheet(first){const list=players();
   const c=$('#pSkip')||$('#sheetClose');c.onclick=()=>{localStorage.setItem('lwf-asked','1');$('#sheet').classList.remove('on')}}
 
 /* ---------- parents ---------- */
-function renderParents(){
+function renderParents(){voicePicker($('#voicePick'));
   $('#ptable').innerHTML=`<tr><th>${t('খেলা','Game')}</th><th>${t('খেলেছে','Played')}</th><th>${t('সেরা','Best')}</th><th>${w('level')}</th></tr>`+Object.keys(GAMES).map(id=>{const g=GAMES[id],s=gs(id);return `<tr><td>${g.ic} ${t(g.bn,g.en)}</td><td>${n(s.plays)}</td><td>${'⭐'.repeat(s.best)||'–'}</td><td>${n(s.level)} / ${n(s.unlocked)}</td></tr>`}).join('');
   $('#tips').innerHTML=voiceTipHTML()+t(`<h3>শিশুর সাথে কীভাবে খেলবেন</h3><ul>
    <li>দিনে <b>১০–১৫ মিনিট</b> যথেষ্ট। প্রতিদিন অল্প অল্প খেলাই সবচেয়ে কাজের।</li>
